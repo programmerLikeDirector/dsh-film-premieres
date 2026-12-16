@@ -1,0 +1,4 @@
+- insert:
+    - id: film-premieres
+      name: 'dsh-film-premieres'
+      config: {}

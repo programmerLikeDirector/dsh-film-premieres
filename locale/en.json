@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Today's film premieres",
+    "description": "Adds the Premieres entry to the sidebar. Its panel, Today's premieres, lists today's theatrical film premieres for mainland China, Hong Kong and North America, and films newly added to Netflix, HBO Max, Disney+ and Apple TV+ (US catalogue). Use the top tabs to switch between theatrical and streaming, the next row to pick a region or platform, and the fixed ±7-day strip to view another date. Cards show poster, title, director, lead cast, runtime, formats and labels for previews, re-releases and special screenings; click a poster to flip it and reveal Douban and IMDb links, and click the arrow on the back to flip back. The plugin also adds the today_premieres agent tool. The Host contacts Maoyan, Douban, Broadway Circuit, Box Office Mojo, The Numbers, Letterboxd, IMDb and JustWatch (plus the poster image hosts behind them), sending only titles and dates; it uses no credentials, no telemetry and writes nothing to disk. These are public unofficial sources: pages can change, rate-limit, or omit titles and directors, and unresolved links fall back to Douban/IMDb search pages. Refresh reloads only the selected date's result; source lists are cached until local midnight and metadata/link lookups for 10 days. Disabling the plugin removes the panel, tool, poster proxy and in-memory caches.",
+    "detail": "docs/DETAIL.md"
+  }
+}

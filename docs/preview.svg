@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="fpPosterA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#263849"/>
+      <stop offset="1" stop-color="#7d99b3"/>
+    </linearGradient>
+    <linearGradient id="fpPosterB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b2f46"/>
+      <stop offset="1" stop-color="#b37f8f"/>
+    </linearGradient>
+    <linearGradient id="fpPosterC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b3b2a"/>
+      <stop offset="1" stop-color="#c9a06a"/>
+    </linearGradient>
+    <linearGradient id="fpPosterD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22423b"/>
+      <stop offset="1" stop-color="#76a89a"/>
+    </linearGradient>
+    <linearGradient id="fpPosterE" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d3040"/>
+      <stop offset="1" stop-color="#9a7f9e"/>
+    </linearGradient>
+    <linearGradient id="fpPosterF" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35404a"/>
+      <stop offset="1" stop-color="#96a5b3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- panel overview -->
+  <rect x="36" y="24" width="196" height="252" rx="14" fill="#ffffff" stroke="#d8dde4" stroke-width="1.5"/>
+  <rect x="52" y="40" width="64" height="7" rx="3.5" fill="#2f343b"/>
+  <rect x="184" y="38" width="32" height="12" rx="6" fill="#eef0f3"/>
+  <rect x="52" y="58" width="42" height="16" rx="8" fill="#1f2328"/>
+  <rect x="100" y="58" width="42" height="16" rx="8" fill="#e9ecf0"/>
+  <rect x="52" y="82" width="34" height="12" rx="6" fill="#1f2328"/>
+  <rect x="92" y="82" width="26" height="12" rx="6" fill="#e9ecf0"/>
+  <rect x="124" y="82" width="26" height="12" rx="6" fill="#e9ecf0"/>
+
+  <rect x="52" y="104" width="12" height="18" rx="4" fill="#e9ecf0"/>
+  <rect x="69" y="104" width="12" height="18" rx="4" fill="#e9ecf0"/>
+  <rect x="86" y="104" width="12" height="18" rx="4" fill="#e9ecf0"/>
+  <rect x="103" y="104" width="12" height="18" rx="4" fill="#1f2328"/>
+  <rect x="120" y="104" width="12" height="18" rx="4" fill="#e9ecf0"/>
+  <rect x="137" y="104" width="12" height="18" rx="4" fill="#e9ecf0"/>
+  <rect x="154" y="104" width="12" height="18" rx="4" fill="#e9ecf0"/>
+  <circle cx="109" cy="112" r="2" fill="#ffffff"/>
+
+  <rect x="52" y="130" width="48" height="63" rx="6" fill="url(#fpPosterA)"/>
+  <rect x="110" y="130" width="48" height="63" rx="6" fill="url(#fpPosterB)"/>
+  <rect x="168" y="130" width="48" height="63" rx="6" fill="url(#fpPosterC)"/>
+  <rect x="52" y="201" width="48" height="63" rx="6" fill="url(#fpPosterD)"/>
+  <rect x="110" y="201" width="48" height="63" rx="6" fill="url(#fpPosterE)"/>
+  <rect x="168" y="201" width="48" height="63" rx="6" fill="url(#fpPosterF)"/>
+
+  <!-- close-up: front card -->
+  <rect x="300" y="36" width="110" height="165" rx="8" fill="url(#fpPosterA)"/>
+  <circle cx="355" cy="100" r="24" fill="#ffffff" fill-opacity="0.18"/>
+  <path d="M318 180c12-22 26-34 44-36 17-2 27 12 36 36z" fill="#ffffff" fill-opacity="0.16"/>
+  <rect x="300" y="212" width="74" height="6" rx="3" fill="#333941"/>
+  <rect x="300" y="224" width="100" height="4" rx="2" fill="#c8ced6"/>
+  <rect x="300" y="232" width="86" height="4" rx="2" fill="#d8dde4"/>
+  <rect x="300" y="242" width="26" height="8" rx="4" fill="#e3e6ea"/>
+  <rect x="330" y="242" width="26" height="8" rx="4" fill="#e3e6ea"/>
+
+  <!-- close-up: flipped card -->
+  <rect x="440" y="36" width="110" height="165" rx="8" fill="#f5f5f5" stroke="#e1e5ea" stroke-width="1.5"/>
+  <rect x="455" y="103" width="32" height="32" rx="7" fill="#2D963D"/>
+  <path d="M.51 3.06h22.98V.755H.51V3.06Zm20.976 2.537v9.608h-2.137l-1.669 5.76H24v2.28H0v-2.28h6.32l-1.67-5.76H2.515V5.597h18.972Zm-5.066 9.608H7.58l1.67 5.76h5.501l1.67-5.76ZM18.367 7.9H5.634v5.025h12.733V7.9Z" fill="#ffffff" transform="translate(459.8 107.8) scale(0.883)"/>
+  <rect x="503" y="103" width="32" height="32" rx="7" fill="#F5C518"/>
+  <rect x="507.4" y="111.8" width="2.3" height="13.8" rx="0.3" fill="#111111"/>
+  <path d="M510.6 125.6V111.8h2.6l1.4 4.5 1.4-4.5h2.6v13.8h-2v-8l-1.2 3.9h-1.6l-1.2-3.9v8z" fill="#111111"/>
+  <path d="M519.4 111.8h2.3c1.8 0 2.9 1.1 2.9 2.9v8c0 1.8-1.1 2.9-2.9 2.9h-2.3z" fill="#111111"/>
+  <path d="M521.6 114h.1c.5 0 .8.3.8.9v7.6c0 .6-.3.9-.8.9h-.1z" fill="#F5C518"/>
+  <path d="M526.8 111.8h2.1v5.4c.4-.6.9-.9 1.5-.9 1.1 0 1.8.9 1.8 2.4v4.4c0 1.5-.7 2.4-1.8 2.4-.6 0-1.1-.3-1.5-.9v.9h-2.1z" fill="#111111"/>
+  <rect x="529" y="118.3" width="1.5" height="6" rx="0.6" fill="#F5C518"/>
+  <circle cx="523" cy="63" r="9" fill="#ffffff" stroke="#c8ced6" stroke-width="1.5"/>
+  <path d="M527 63h-7m2.5-2.5L520 63l2.5 2.5" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="440" y="212" width="74" height="6" rx="3" fill="#333941"/>
+  <rect x="440" y="224" width="100" height="4" rx="2" fill="#c8ced6"/>
+  <rect x="440" y="232" width="86" height="4" rx="2" fill="#d8dde4"/>
+  <rect x="440" y="242" width="26" height="8" rx="4" fill="#e3e6ea"/>
+  <rect x="470" y="242" width="26" height="8" rx="4" fill="#e3e6ea"/>
+
+  <!-- flip arrow between the cards -->
+  <circle cx="425" cy="118" r="10" fill="#ffffff" stroke="#d8dde4" stroke-width="1.5"/>
+  <path d="M420 118h10m-3.5-3.5 3.5 3.5-3.5 3.5" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

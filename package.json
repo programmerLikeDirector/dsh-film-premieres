@@ -1,0 +1,55 @@
+{
+  "name": "dsh-film-premieres",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Sidebar panel with today's film premieres for mainland China, Hong Kong and North America, plus new films on Netflix, HBO Max, Disney+ and Apple TV+ (US).",
+  "license": "MIT",
+  "author": "sure",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/programmerLikeDirector/dsh-film-premieres.git"
+  },
+  "homepage": "https://github.com/programmerLikeDirector/dsh-film-premieres#readme",
+  "bugs": {
+    "url": "https://github.com/programmerLikeDirector/dsh-film-premieres/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "film",
+    "movie",
+    "cinema",
+    "streaming",
+    "premieres"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-alpha.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
