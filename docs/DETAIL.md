@@ -1,1 +1,1 @@
-![Product illustration of region and date filters above a row of film poster cards](preview.svg)
+![Product illustration of the Premieres panel with region and date filters and five film posters](preview.svg)

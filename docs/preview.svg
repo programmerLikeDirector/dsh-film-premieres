@@ -58,19 +58,26 @@
     <filter id="posterShadow2" x="-30%" y="-30%" width="170%" height="170%">
       <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#4E3F2D" flood-opacity="0.22"/>
     </filter>
+    <linearGradient id="p5Sky" x1="56" y1="0" x2="56" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#080B1D"/>
+      <stop offset="1" stop-color="#3A2A5C"/>
+    </linearGradient>
+    <radialGradient id="p5Planet" cx="44" cy="54" r="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F4D39B"/>
+      <stop offset="1" stop-color="#C9864F"/>
+    </radialGradient>
   </defs>
 
   <g clip-path="url(#frameClip2)">
-    <rect width="640" height="300" fill="url(#bg2)"/>
-    <rect x="18" y="14" width="604" height="272" rx="22" fill="#FFFEFC" stroke="#E6DED0" stroke-width="1.3" filter="url(#panelShadow2)"/>
+    <rect width="640" height="300" fill="#FFFFFF"/>
 
-    <!-- projector brand mark -->
-    <g transform="translate(34 24)" stroke="#B4854A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- product header -->
+    <g transform="translate(28 10) scale(0.6667)" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <g transform="translate(2.6875 2.75) scale(1.25)">
         <circle cx="6.6" cy="6.4" r="3.1"/>
         <circle cx="16.5" cy="5.5" r="3.1"/>
-        <circle cx="6.6" cy="6.4" r="0.7" fill="#B4854A" stroke="none"/>
-        <circle cx="16.5" cy="5.5" r="0.7" fill="#B4854A" stroke="none"/>
+        <circle cx="6.6" cy="6.4" r="0.7" fill="#222222" stroke="none"/>
+        <circle cx="16.5" cy="5.5" r="0.7" fill="#222222" stroke="none"/>
         <path d="M6.6 9.5v0.7M16.5 8.6v1.4"/>
         <rect x="5.6" y="10.2" width="11.8" height="9.6" rx="1.6"/>
         <path d="M17.4 12.2l3.6-1.8v7.2l-3.6-1.8z"/>
@@ -80,35 +87,89 @@
       </g>
     </g>
 
-    <!-- mode tabs -->
-    <g transform="translate(82 29)">
-      <rect width="46" height="17" rx="8.5" fill="#FAF8F3" stroke="#2B2B2B" stroke-width="1.3"/>
-      <rect x="2.2" y="2.2" width="41.6" height="12.6" rx="6.3" stroke="#2B2B2B" stroke-opacity="0.28" stroke-width="1"/>
-      <rect x="52" width="46" height="17" rx="8.5" fill="#FFFFFF" stroke="#D7D0C4"/>
-    </g>
+    <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif">
+      <text x="58" y="38" font-size="26" font-weight="700" fill="#1A1A1A">今日首映</text>
+      <text x="58" y="56" font-size="13" fill="#8A8A8A">2026-12-18 · 5 部影片</text>
 
-    <!-- region tabs -->
-    <g transform="translate(82 54)">
-      <rect width="55" height="17" rx="8.5" fill="#FAF8F3" stroke="#2B2B2B" stroke-width="1.3"/>
-      <rect x="2.2" y="2.2" width="50.6" height="12.6" rx="6.3" stroke="#2B2B2B" stroke-opacity="0.28" stroke-width="1"/>
-      <rect x="61" width="55" height="17" rx="8.5" fill="#FFFFFF" stroke="#D7D0C4"/>
-      <rect x="122" width="55" height="17" rx="8.5" fill="#FFFFFF" stroke="#D7D0C4"/>
-    </g>
+      <g>
+        <rect x="58" y="61" width="58" height="23" rx="11.5" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.4"/>
+        <rect x="60.2" y="63.2" width="53.6" height="18.6" rx="9.3" fill="none" stroke="#1F1F1F" stroke-opacity="0.28"/>
+        <text x="87" y="77" font-size="12" text-anchor="middle" fill="#1A1A1A">院线</text>
+        <rect x="122" y="61" width="68" height="23" rx="11.5" fill="#FFFFFF" stroke="#E2E2E2"/>
+        <text x="156" y="77" font-size="12" text-anchor="middle" fill="#8A8A8A">流媒体</text>
+      </g>
 
-    <!-- date strip -->
-    <g transform="translate(462 30)">
-      <rect width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
-      <rect x="19" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
-      <rect x="38" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
-      <rect x="57" width="13" height="18" rx="4" fill="#FFFDF8" stroke="#2B2B2B" stroke-width="1.3"/>
-      <rect x="76" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
-      <rect x="95" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
-      <rect x="114" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
-      <circle cx="63.5" cy="12.5" r="2.1" fill="#2B2B2B"/>
+      <g>
+        <rect x="58" y="88" width="82" height="23" rx="11.5" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.4"/>
+        <rect x="60.2" y="90.2" width="77.6" height="18.6" rx="9.3" fill="none" stroke="#1F1F1F" stroke-opacity="0.28"/>
+        <text x="99" y="104" font-size="12" text-anchor="middle" fill="#1A1A1A">中国大陆</text>
+        <rect x="146" y="88" width="82" height="23" rx="11.5" fill="#FFFFFF" stroke="#E2E2E2"/>
+        <text x="187" y="104" font-size="12" text-anchor="middle" fill="#8A8A8A">中国香港</text>
+        <rect x="234" y="88" width="58" height="23" rx="11.5" fill="#FFFFFF" stroke="#E2E2E2"/>
+        <text x="263" y="104" font-size="12" text-anchor="middle" fill="#8A8A8A">北美</text>
+      </g>
+
+      <g>
+      <g>
+        <rect x="58" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="87" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周一</text>
+        <text x="87" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/14</text>
+        
+      </g>
+      <g>
+        <rect x="120" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="149" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周二</text>
+        <text x="149" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/15</text>
+        
+      </g>
+      <g>
+        <rect x="182" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="211" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周三</text>
+        <text x="211" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/16</text>
+        
+      </g>
+      <g>
+        <rect x="244" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="273" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">今天</text>
+        <text x="273" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/17</text>
+        <circle cx="273" cy="145" r="1.8" fill="#1F1F1F"/>
+      </g>
+      <g>
+        <rect x="306" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.4"/>
+        <text x="335" y="126" font-size="9.5" text-anchor="middle" fill="#1F1F1F">周五</text>
+        <text x="335" y="140" font-size="11.5" text-anchor="middle" fill="#1F1F1F">12/18</text>
+        
+      </g>
+      <g>
+        <rect x="368" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="397" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周六</text>
+        <text x="397" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/19</text>
+        
+      </g>
+      <g>
+        <rect x="430" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="459" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周日</text>
+        <text x="459" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/20</text>
+        
+      </g>
+      <g>
+        <rect x="492" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="521" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周一</text>
+        <text x="521" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/21</text>
+        
+      </g>
+      <g>
+        <rect x="554" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
+        <text x="583" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周二</text>
+        <text x="583" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/22</text>
+        
+      </g>
+      </g>
+      <line x1="28" y1="150" x2="612" y2="150" stroke="#ECECEC"/>
     </g>
 
     <!-- poster 1: sunset / dunes / figure -->
-    <g transform="translate(69 104)" filter="url(#posterShadow2)">
+    <g transform="translate(64 154) scale(0.785714)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p1Sky)"/>
         <circle cx="56" cy="68" r="38" fill="url(#p1Glow)"/>
@@ -124,7 +185,7 @@
     </g>
 
     <!-- poster 2: noir city -->
-    <g transform="translate(199 104)" filter="url(#posterShadow2)">
+    <g transform="translate(170 154) scale(0.785714)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p2Sky)"/>
         <circle cx="80" cy="41" r="31" fill="url(#p2MoonGlow)"/>
@@ -167,7 +228,7 @@
     </g>
 
     <!-- poster 3: teal sea / sailboat -->
-    <g transform="translate(329 104)" filter="url(#posterShadow2)">
+    <g transform="translate(276 154) scale(0.785714)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p3Sky)"/>
         <circle cx="34" cy="45" r="36" fill="url(#p3Glow)"/>
@@ -185,7 +246,7 @@
     </g>
 
     <!-- poster 4: premiere curtains / star -->
-    <g transform="translate(459 104)" filter="url(#posterShadow2)">
+    <g transform="translate(382 154) scale(0.785714)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p4Bg)"/>
         <circle cx="56" cy="79" r="50" fill="url(#p4Spot)"/>
@@ -205,6 +266,28 @@
       <rect width="112" height="168" rx="10" fill="none" stroke="#EED9AE" stroke-opacity="0.38" stroke-width="1.2"/>
     </g>
 
-    <rect x="0.7" y="0.7" width="638.6" height="298.6" rx="25.5" stroke="#E7DFD2" stroke-width="1.4"/>
+    <!-- poster 5: starfield / planet / rocket -->
+    <g transform="translate(488 154) scale(0.785714)" filter="url(#posterShadow2)">
+      <g clip-path="url(#posterClip2)">
+        <rect width="112" height="168" fill="url(#p5Sky)"/>
+        <g fill="#F6E7C5">
+          <circle cx="17" cy="24" r="1.2" fill-opacity="0.7"/>
+          <circle cx="31" cy="40" r="0.9" fill-opacity="0.55"/>
+          <circle cx="91" cy="28" r="1.3" fill-opacity="0.65"/>
+          <circle cx="75" cy="18" r="0.8" fill-opacity="0.5"/>
+          <circle cx="102" cy="56" r="1" fill-opacity="0.55"/>
+          <circle cx="22" cy="74" r="0.9" fill-opacity="0.45"/>
+        </g>
+        <circle cx="52" cy="64" r="23" fill="url(#p5Planet)"/>
+        <ellipse cx="52" cy="64" rx="34" ry="8" stroke="#F0D19A" stroke-opacity="0.65" stroke-width="2.4" transform="rotate(-18 52 64)"/>
+        <circle cx="60" cy="55" r="17" fill="#1B1630" fill-opacity="0.28"/>
+        <path d="M88 127l5-18 5 18-5-3z" fill="#F5E7C6"/>
+        <path d="M86 128l-4 6 6-2zM94 128l4 6-6-2z" fill="#E6C983"/>
+        <path d="M88 132l2 8 2-8z" fill="#E9894C"/>
+      </g>
+      <rect width="112" height="168" rx="10" fill="none" stroke="#F4E8D4" stroke-opacity="0.28" stroke-width="1.2"/>
+    </g>
+
+    <rect x="0.7" y="0.7" width="638.6" height="298.6" rx="25.5" stroke="#E8E8E8" stroke-width="1.4"/>
   </g>
 </svg>
