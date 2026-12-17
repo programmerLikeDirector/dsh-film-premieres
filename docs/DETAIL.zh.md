@@ -1,1 +1,1 @@
-![影片卡片与豆瓣、IMDb 链接的电影感示意图](preview.svg)
+![今日首映面板与影片卡片、豆瓣和 IMDb 链接示意图](preview.svg)

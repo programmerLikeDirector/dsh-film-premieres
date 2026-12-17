@@ -1,1 +1,1 @@
-![Cinematic illustration of film cards with Douban and IMDb links](preview.svg)
+![Product illustration of film cards, a date strip and Douban and IMDb links](preview.svg)

@@ -1,62 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
   <defs>
-    <clipPath id="frameClip">
+    <clipPath id="lightFrameClip">
       <rect width="640" height="300" rx="26"/>
     </clipPath>
-    <clipPath id="posterClip">
-      <rect x="70" y="72" width="126" height="189" rx="12"/>
+    <clipPath id="lightPosterClip">
+      <rect x="82" y="72" width="126" height="189" rx="12"/>
     </clipPath>
 
-    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0B111A"/>
-      <stop offset="0.58" stop-color="#0A0D13"/>
-      <stop offset="1" stop-color="#1C1412"/>
+    <linearGradient id="lightBg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8F5EF"/>
+      <stop offset="1" stop-color="#EEE6D8"/>
     </linearGradient>
-    <radialGradient id="warm" cx="176" cy="168" r="220" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#E0A257" stop-opacity="0.26"/>
-      <stop offset="1" stop-color="#E0A257" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="cool" cx="520" cy="120" r="190" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4A7DA4" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#4A7DA4" stop-opacity="0"/>
-    </radialGradient>
-
-    <linearGradient id="posterSky" x1="133" y1="72" x2="133" y2="261" gradientUnits="userSpaceOnUse">
+    <linearGradient id="lightPosterSky" x1="145" y1="72" x2="145" y2="261" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#1A1320"/>
       <stop offset="0.42" stop-color="#5A2D33"/>
       <stop offset="0.72" stop-color="#C3734D"/>
       <stop offset="1" stop-color="#F2BE77"/>
     </linearGradient>
-    <radialGradient id="sunGlow" cx="138" cy="148" r="42" gradientUnits="userSpaceOnUse">
+    <radialGradient id="lightSunGlow" cx="150" cy="148" r="42" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FBE8BE" stop-opacity="0.95"/>
       <stop offset="0.55" stop-color="#F7D99E" stop-opacity="0.7"/>
       <stop offset="1" stop-color="#F7D99E" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="cream" x1="414" y1="72" x2="540" y2="261" gradientUnits="userSpaceOnUse">
+    <linearGradient id="lightCream" x1="432" y1="72" x2="558" y2="261" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#F8F1E4"/>
       <stop offset="1" stop-color="#E8DAC3"/>
     </linearGradient>
 
-    <filter id="shadow" x="-30%" y="-30%" width="170%" height="170%">
-      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#000000" flood-opacity="0.38"/>
+    <filter id="lightPanelShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#6B5B45" flood-opacity="0.13"/>
+    </filter>
+    <filter id="lightCardShadow" x="-30%" y="-30%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#4E3F2D" flood-opacity="0.22"/>
     </filter>
   </defs>
 
-  <g clip-path="url(#frameClip)">
-    <rect width="640" height="300" fill="url(#bg)"/>
-    <circle cx="176" cy="168" r="220" fill="url(#warm)"/>
-    <circle cx="520" cy="120" r="190" fill="url(#cool)"/>
+  <g clip-path="url(#lightFrameClip)">
+    <rect width="640" height="300" fill="url(#lightBg)"/>
 
-    <circle cx="478" cy="165" r="126" stroke="#E2B06C" stroke-opacity="0.09" stroke-width="1.5"/>
-    <circle cx="478" cy="165" r="101" stroke="#E2B06C" stroke-opacity="0.055" stroke-width="1.2"/>
+    <!-- product panel -->
+    <rect x="18" y="14" width="604" height="272" rx="22" fill="#FFFEFC" stroke="#E6DED0" stroke-width="1.3" filter="url(#lightPanelShadow)"/>
 
     <!-- projector brand mark -->
-    <g transform="translate(32 22)" stroke="#D9A867" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(34 24)" stroke="#B4854A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
       <g transform="translate(2.6875 2.75) scale(1.25)">
         <circle cx="6.6" cy="6.4" r="3.1"/>
         <circle cx="16.5" cy="5.5" r="3.1"/>
-        <circle cx="6.6" cy="6.4" r="0.7" fill="#D9A867" stroke="none"/>
-        <circle cx="16.5" cy="5.5" r="0.7" fill="#D9A867" stroke="none"/>
+        <circle cx="6.6" cy="6.4" r="0.7" fill="#B4854A" stroke="none"/>
+        <circle cx="16.5" cy="5.5" r="0.7" fill="#B4854A" stroke="none"/>
         <path d="M6.6 9.5v0.7M16.5 8.6v1.4"/>
         <rect x="5.6" y="10.2" width="11.8" height="9.6" rx="1.6"/>
         <path d="M17.4 12.2l3.6-1.8v7.2l-3.6-1.8z"/>
@@ -66,54 +57,54 @@
       </g>
     </g>
 
-    <!-- top tabs -->
+    <!-- mode tabs -->
     <g transform="translate(82 29)">
-      <rect width="46" height="17" rx="8.5" fill="#D9A764"/>
-      <rect x="52" width="46" height="17" rx="8.5" fill="#121A24" stroke="#3B4757" stroke-width="1"/>
+      <rect width="46" height="17" rx="8.5" fill="#FAF8F3" stroke="#2B2B2B" stroke-width="1.3"/>
+      <rect x="2.2" y="2.2" width="41.6" height="12.6" rx="6.3" stroke="#2B2B2B" stroke-opacity="0.28" stroke-width="1"/>
+      <rect x="52" width="46" height="17" rx="8.5" fill="#FFFFFF" stroke="#D7D0C4"/>
     </g>
 
     <!-- date strip -->
     <g transform="translate(462 30)">
-      <rect width="13" height="18" rx="4" fill="#1B2430" stroke="#344151"/>
-      <rect x="19" width="13" height="18" rx="4" fill="#1B2430" stroke="#344151"/>
-      <rect x="38" width="13" height="18" rx="4" fill="#1B2430" stroke="#344151"/>
-      <rect x="57" width="13" height="18" rx="4" fill="#D9A764"/>
-      <rect x="76" width="13" height="18" rx="4" fill="#1B2430" stroke="#344151"/>
-      <rect x="95" width="13" height="18" rx="4" fill="#1B2430" stroke="#344151"/>
-      <rect x="114" width="13" height="18" rx="4" fill="#1B2430" stroke="#344151"/>
-      <circle cx="63.5" cy="12" r="2.1" fill="#0D1219"/>
-      <circle cx="63.5" cy="24.5" r="1.7" fill="#D9A764"/>
+      <rect width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
+      <rect x="19" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
+      <rect x="38" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
+      <rect x="57" width="13" height="18" rx="4" fill="#FFFDF8" stroke="#2B2B2B" stroke-width="1.3"/>
+      <rect x="76" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
+      <rect x="95" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
+      <rect x="114" width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
+      <circle cx="63.5" cy="12.5" r="2.1" fill="#2B2B2B"/>
     </g>
 
-    <!-- poster card -->
-    <g transform="rotate(-4 133 166.5)" filter="url(#shadow)">
-      <rect x="70" y="72" width="126" height="189" rx="12" fill="url(#posterSky)"/>
-      <g clip-path="url(#posterClip)">
-        <circle cx="138" cy="148" r="42" fill="url(#sunGlow)"/>
-        <circle cx="138" cy="148" r="27" fill="#F9E7BD" fill-opacity="0.92"/>
-        <path d="M160 126q3-3 6 0q3-3 6 0" stroke="#2B1720" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M70 207c18-23 38-21 54-7c19 16 45-10 72-4v65H70z" fill="#321C27"/>
-        <path d="M70 231c26-19 48-13 66-4c18 9 38-9 60-7v41H70z" fill="#1E1119"/>
-        <circle cx="111" cy="181" r="5.4" fill="#140D12"/>
-        <path d="M106 187c-4 5-6 12-5 23h13c1-11-1-18-4-23z" fill="#140D12"/>
-        <path d="M118 194c4-6 8-8 13-9" stroke="#140D12" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- left: film poster card -->
+    <g filter="url(#lightCardShadow)">
+      <rect x="82" y="72" width="126" height="189" rx="12" fill="url(#lightPosterSky)"/>
+      <g clip-path="url(#lightPosterClip)">
+        <circle cx="150" cy="148" r="42" fill="url(#lightSunGlow)"/>
+        <circle cx="150" cy="148" r="27" fill="#F9E7BD" fill-opacity="0.92"/>
+        <path d="M172 126q3-3 6 0q3-3 6 0" stroke="#2B1720" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M82 207c18-23 38-21 54-7c19 16 45-10 72-4v65H82z" fill="#321C27"/>
+        <path d="M82 231c26-19 48-13 66-4c18 9 38-9 60-7v41H82z" fill="#1E1119"/>
+        <circle cx="123" cy="181" r="5.4" fill="#140D12"/>
+        <path d="M118 187c-4 5-6 12-5 23h13c1-11-1-18-4-23z" fill="#140D12"/>
+        <path d="M130 194c4-6 8-8 13-9" stroke="#140D12" stroke-width="2.2" stroke-linecap="round"/>
       </g>
-      <rect x="70" y="72" width="126" height="189" rx="12" fill="none" stroke="#F4E8D4" stroke-opacity="0.28" stroke-width="1.3"/>
+      <rect x="82" y="72" width="126" height="189" rx="12" fill="none" stroke="#F4E8D4" stroke-opacity="0.4" stroke-width="1.3"/>
     </g>
 
-    <!-- flipped card -->
-    <g transform="rotate(4 477 166.5)" filter="url(#shadow)">
-      <rect x="414" y="72" width="126" height="189" rx="12" fill="url(#cream)" stroke="#D8C9AF" stroke-width="1.3"/>
-      <rect x="420" y="78" width="114" height="177" rx="8" fill="none" stroke="#E3D5BE" stroke-width="1"/>
+    <!-- right: flipped cream card -->
+    <g filter="url(#lightCardShadow)">
+      <rect x="432" y="72" width="126" height="189" rx="12" fill="url(#lightCream)" stroke="#D8C9AF" stroke-width="1.3"/>
+      <rect x="438" y="78" width="114" height="177" rx="8" fill="none" stroke="#E3D5BE" stroke-width="1"/>
 
-      <circle cx="523" cy="87" r="9" fill="#F9F3E8" stroke="#C9B895" stroke-width="1.2"/>
-      <path d="M527 87h-7m2.5-2.5L520 87l2.5 2.5" stroke="#7B6B55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="541" cy="87" r="9" fill="#F9F3E8" stroke="#C9B895" stroke-width="1.2"/>
+      <path d="M545 87h-7m2.5-2.5L538 87l2.5 2.5" stroke="#7B6B55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 
-      <g transform="translate(432 145)">
+      <g transform="translate(450 145)">
         <rect width="38" height="38" rx="9" fill="#2D963D"/>
         <path d="M.51 3.06h22.98V.755H.51V3.06Zm20.976 2.537v9.608h-2.137l-1.669 5.76H24v2.28H0v-2.28h6.32l-1.67-5.76H2.515V5.597h18.972Zm-5.066 9.608H7.58l1.67 5.76h5.501l1.67-5.76ZM18.367 7.9H5.634v5.025h12.733V7.9Z" fill="#ffffff" transform="translate(4 4) scale(1.25)"/>
       </g>
-      <g transform="translate(484 145)">
+      <g transform="translate(502 145)">
         <g transform="scale(1.1875)">
           <rect width="32" height="32" rx="7" fill="#F5C518"/>
           <rect x="4.4" y="8.8" width="2.3" height="13.8" rx="0.3" fill="#111111"/>
@@ -128,10 +119,10 @@
 
     <!-- flip arrow -->
     <g>
-      <circle cx="305" cy="166" r="21" fill="#0E141D" stroke="#D9A764" stroke-opacity="0.85" stroke-width="1.4"/>
-      <path d="M294 166h22m-7-6l7 6-7 6" stroke="#E9D6B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="320" cy="166" r="20" fill="#FFFDF8" stroke="#CDBFAA" stroke-width="1.2"/>
+      <path d="M309 166h21m-7-5.5l7 5.5-7 5.5" stroke="#8E7B61" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
 
-    <rect x="1" y="1" width="638" height="298" rx="25" stroke="#2E3540" stroke-width="1.4"/>
+    <rect x="0.7" y="0.7" width="638.6" height="298.6" rx="25.5" stroke="#E7DFD2" stroke-width="1.4"/>
   </g>
 </svg>
