@@ -1,1 +1,1 @@
-![Product illustration of film cards, a date strip and Douban and IMDb links](preview.svg)
+![Product illustration of region and date filters above a row of film poster cards](preview.svg)

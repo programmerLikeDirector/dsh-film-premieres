@@ -1,45 +1,68 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
   <defs>
-    <clipPath id="lightFrameClip">
+    <clipPath id="frameClip2">
       <rect width="640" height="300" rx="26"/>
     </clipPath>
-    <clipPath id="lightPosterClip">
-      <rect x="82" y="72" width="126" height="189" rx="12"/>
+    <clipPath id="posterClip2">
+      <rect width="112" height="168" rx="10"/>
     </clipPath>
 
-    <linearGradient id="lightBg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bg2" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#F8F5EF"/>
       <stop offset="1" stop-color="#EEE6D8"/>
     </linearGradient>
-    <linearGradient id="lightPosterSky" x1="145" y1="72" x2="145" y2="261" gradientUnits="userSpaceOnUse">
+
+    <linearGradient id="p1Sky" x1="56" y1="0" x2="56" y2="168" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#1A1320"/>
       <stop offset="0.42" stop-color="#5A2D33"/>
       <stop offset="0.72" stop-color="#C3734D"/>
       <stop offset="1" stop-color="#F2BE77"/>
     </linearGradient>
-    <radialGradient id="lightSunGlow" cx="150" cy="148" r="42" gradientUnits="userSpaceOnUse">
+    <radialGradient id="p1Glow" cx="56" cy="68" r="38" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FBE8BE" stop-opacity="0.95"/>
       <stop offset="0.55" stop-color="#F7D99E" stop-opacity="0.7"/>
       <stop offset="1" stop-color="#F7D99E" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="lightCream" x1="432" y1="72" x2="558" y2="261" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#F8F1E4"/>
-      <stop offset="1" stop-color="#E8DAC3"/>
-    </linearGradient>
 
-    <filter id="lightPanelShadow" x="-10%" y="-10%" width="120%" height="130%">
+    <linearGradient id="p2Sky" x1="56" y1="0" x2="56" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#050A12"/>
+      <stop offset="1" stop-color="#243B53"/>
+    </linearGradient>
+    <radialGradient id="p2MoonGlow" cx="80" cy="41" r="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5E6C8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#F5E6C8" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="p3Sky" x1="56" y1="0" x2="56" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#082631"/>
+      <stop offset="0.55" stop-color="#2D7F83"/>
+      <stop offset="1" stop-color="#B7DED6"/>
+    </linearGradient>
+    <radialGradient id="p3Glow" cx="34" cy="45" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6E8C4" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#F6E8C4" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="p4Bg" x1="56" y1="0" x2="56" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#220910"/>
+      <stop offset="1" stop-color="#6B1E2B"/>
+    </linearGradient>
+    <radialGradient id="p4Spot" cx="56" cy="79" r="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF0C9" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#FFF0C9" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="panelShadow2" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#6B5B45" flood-opacity="0.13"/>
     </filter>
-    <filter id="lightCardShadow" x="-30%" y="-30%" width="170%" height="170%">
-      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#4E3F2D" flood-opacity="0.22"/>
+    <filter id="posterShadow2" x="-30%" y="-30%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#4E3F2D" flood-opacity="0.22"/>
     </filter>
   </defs>
 
-  <g clip-path="url(#lightFrameClip)">
-    <rect width="640" height="300" fill="url(#lightBg)"/>
-
-    <!-- product panel -->
-    <rect x="18" y="14" width="604" height="272" rx="22" fill="#FFFEFC" stroke="#E6DED0" stroke-width="1.3" filter="url(#lightPanelShadow)"/>
+  <g clip-path="url(#frameClip2)">
+    <rect width="640" height="300" fill="url(#bg2)"/>
+    <rect x="18" y="14" width="604" height="272" rx="22" fill="#FFFEFC" stroke="#E6DED0" stroke-width="1.3" filter="url(#panelShadow2)"/>
 
     <!-- projector brand mark -->
     <g transform="translate(34 24)" stroke="#B4854A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
@@ -64,6 +87,14 @@
       <rect x="52" width="46" height="17" rx="8.5" fill="#FFFFFF" stroke="#D7D0C4"/>
     </g>
 
+    <!-- region tabs -->
+    <g transform="translate(82 54)">
+      <rect width="55" height="17" rx="8.5" fill="#FAF8F3" stroke="#2B2B2B" stroke-width="1.3"/>
+      <rect x="2.2" y="2.2" width="50.6" height="12.6" rx="6.3" stroke="#2B2B2B" stroke-opacity="0.28" stroke-width="1"/>
+      <rect x="61" width="55" height="17" rx="8.5" fill="#FFFFFF" stroke="#D7D0C4"/>
+      <rect x="122" width="55" height="17" rx="8.5" fill="#FFFFFF" stroke="#D7D0C4"/>
+    </g>
+
     <!-- date strip -->
     <g transform="translate(462 30)">
       <rect width="13" height="18" rx="4" fill="#F9F7F2" stroke="#DDD6CA"/>
@@ -76,51 +107,102 @@
       <circle cx="63.5" cy="12.5" r="2.1" fill="#2B2B2B"/>
     </g>
 
-    <!-- left: film poster card -->
-    <g filter="url(#lightCardShadow)">
-      <rect x="82" y="72" width="126" height="189" rx="12" fill="url(#lightPosterSky)"/>
-      <g clip-path="url(#lightPosterClip)">
-        <circle cx="150" cy="148" r="42" fill="url(#lightSunGlow)"/>
-        <circle cx="150" cy="148" r="27" fill="#F9E7BD" fill-opacity="0.92"/>
-        <path d="M172 126q3-3 6 0q3-3 6 0" stroke="#2B1720" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M82 207c18-23 38-21 54-7c19 16 45-10 72-4v65H82z" fill="#321C27"/>
-        <path d="M82 231c26-19 48-13 66-4c18 9 38-9 60-7v41H82z" fill="#1E1119"/>
-        <circle cx="123" cy="181" r="5.4" fill="#140D12"/>
-        <path d="M118 187c-4 5-6 12-5 23h13c1-11-1-18-4-23z" fill="#140D12"/>
-        <path d="M130 194c4-6 8-8 13-9" stroke="#140D12" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- poster 1: sunset / dunes / figure -->
+    <g transform="translate(69 104)" filter="url(#posterShadow2)">
+      <g clip-path="url(#posterClip2)">
+        <rect width="112" height="168" fill="url(#p1Sky)"/>
+        <circle cx="56" cy="68" r="38" fill="url(#p1Glow)"/>
+        <circle cx="56" cy="68" r="24" fill="#F9E7BD" fill-opacity="0.92"/>
+        <path d="M78 48q2.5-2.5 5 0q2.5-2.5 5 0" stroke="#2B1720" stroke-width="1" stroke-linecap="round"/>
+        <path d="M0 120c16-20 34-18 48-7c17 13 38-7 64-2v57H0z" fill="#321C27"/>
+        <path d="M0 142c22-18 42-13 58-5c18 9 36-7 54-5v36H0z" fill="#1E1119"/>
+        <circle cx="27" cy="91" r="4.8" fill="#140D12"/>
+        <path d="M22 96c-3.5 4.5-5.3 10.7-4.4 20.5h11.6c.9-9.8-.9-16-4-20.5z" fill="#140D12"/>
+        <path d="M32 104c3.6-5.3 7.1-7.1 11.6-8" stroke="#140D12" stroke-width="1.9" stroke-linecap="round"/>
       </g>
-      <rect x="82" y="72" width="126" height="189" rx="12" fill="none" stroke="#F4E8D4" stroke-opacity="0.4" stroke-width="1.3"/>
+      <rect width="112" height="168" rx="10" fill="none" stroke="#F4E8D4" stroke-opacity="0.38" stroke-width="1.2"/>
     </g>
 
-    <!-- right: flipped cream card -->
-    <g filter="url(#lightCardShadow)">
-      <rect x="432" y="72" width="126" height="189" rx="12" fill="url(#lightCream)" stroke="#D8C9AF" stroke-width="1.3"/>
-      <rect x="438" y="78" width="114" height="177" rx="8" fill="none" stroke="#E3D5BE" stroke-width="1"/>
-
-      <circle cx="541" cy="87" r="9" fill="#F9F3E8" stroke="#C9B895" stroke-width="1.2"/>
-      <path d="M545 87h-7m2.5-2.5L538 87l2.5 2.5" stroke="#7B6B55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-
-      <g transform="translate(450 145)">
-        <rect width="38" height="38" rx="9" fill="#2D963D"/>
-        <path d="M.51 3.06h22.98V.755H.51V3.06Zm20.976 2.537v9.608h-2.137l-1.669 5.76H24v2.28H0v-2.28h6.32l-1.67-5.76H2.515V5.597h18.972Zm-5.066 9.608H7.58l1.67 5.76h5.501l1.67-5.76ZM18.367 7.9H5.634v5.025h12.733V7.9Z" fill="#ffffff" transform="translate(4 4) scale(1.25)"/>
+    <!-- poster 2: noir city -->
+    <g transform="translate(199 104)" filter="url(#posterShadow2)">
+      <g clip-path="url(#posterClip2)">
+        <rect width="112" height="168" fill="url(#p2Sky)"/>
+        <circle cx="80" cy="41" r="31" fill="url(#p2MoonGlow)"/>
+        <circle cx="80" cy="41" r="15" fill="#F5E6C8" fill-opacity="0.92"/>
+        <g fill="#F5E6C8" fill-opacity="0.55">
+          <circle cx="19" cy="26" r="1.1"/>
+          <circle cx="37" cy="40" r="0.9"/>
+          <circle cx="99" cy="24" r="1"/>
+          <circle cx="58" cy="19" r="0.8"/>
+        </g>
+        <rect x="0" y="126" width="17" height="42" fill="#0A1420"/>
+        <rect x="17" y="112" width="14" height="56" fill="#0B1624"/>
+        <rect x="31" y="130" width="19" height="38" fill="#08121D"/>
+        <rect x="50" y="102" width="13" height="66" fill="#0B1725"/>
+        <rect x="63" y="118" width="17" height="50" fill="#09131F"/>
+        <rect x="80" y="106" width="32" height="62" fill="#0A1623"/>
+        <path d="M56 102V88" stroke="#0B1725" stroke-width="1.4"/>
+        <rect x="57" y="108" width="2" height="22" fill="#E5685A" fill-opacity="0.85"/>
+        <g fill="#F0C575" fill-opacity="0.78">
+          <rect x="5" y="132" width="3" height="4"/>
+          <rect x="11" y="142" width="3" height="4"/>
+          <rect x="21" y="118" width="3" height="4"/>
+          <rect x="21" y="132" width="3" height="4"/>
+          <rect x="21" y="146" width="3" height="4"/>
+          <rect x="35" y="138" width="3" height="4"/>
+          <rect x="44" y="146" width="3" height="4"/>
+          <rect x="54" y="112" width="3" height="4"/>
+          <rect x="54" y="128" width="3" height="4"/>
+          <rect x="54" y="144" width="3" height="4"/>
+          <rect x="68" y="128" width="3" height="4"/>
+          <rect x="75" y="140" width="3" height="4"/>
+          <rect x="86" y="116" width="3" height="4"/>
+          <rect x="94" y="126" width="3" height="4"/>
+          <rect x="102" y="116" width="3" height="4"/>
+          <rect x="102" y="138" width="3" height="4"/>
+        </g>
+        <rect x="0" y="154" width="112" height="14" fill="#060E17"/>
       </g>
-      <g transform="translate(502 145)">
-        <g transform="scale(1.1875)">
-          <rect width="32" height="32" rx="7" fill="#F5C518"/>
-          <rect x="4.4" y="8.8" width="2.3" height="13.8" rx="0.3" fill="#111111"/>
-          <path d="M7.6 22.6V8.8h2.6l1.4 4.5 1.4-4.5h2.6v13.8h-2v-8l-1.2 3.9h-1.6l-1.2-3.9v8z" fill="#111111"/>
-          <path d="M16.4 8.8h2.3c1.8 0 2.9 1.1 2.9 2.9v8c0 1.8-1.1 2.9-2.9 2.9h-2.3z" fill="#111111"/>
-          <path d="M18.6 11h.1c.5 0 .8.3.8.9v7.6c0 .6-.3.9-.8.9h-.1z" fill="#F5C518"/>
-          <path d="M23.8 8.8h2.1v5.4c.4-.6.9-.9 1.5-.9 1.1 0 1.8.9 1.8 2.4v4.4c0 1.5-.7 2.4-1.8 2.4-.6 0-1.1-.3-1.5-.9v.9h-2.1z" fill="#111111"/>
-          <rect x="26" y="15.3" width="1.5" height="6" rx="0.6" fill="#F5C518"/>
+      <rect width="112" height="168" rx="10" fill="none" stroke="#F4E8D4" stroke-opacity="0.28" stroke-width="1.2"/>
+    </g>
+
+    <!-- poster 3: teal sea / sailboat -->
+    <g transform="translate(329 104)" filter="url(#posterShadow2)">
+      <g clip-path="url(#posterClip2)">
+        <rect width="112" height="168" fill="url(#p3Sky)"/>
+        <circle cx="34" cy="45" r="36" fill="url(#p3Glow)"/>
+        <circle cx="34" cy="45" r="19" fill="#F6E8C4" fill-opacity="0.95"/>
+        <path d="M0 104c20-8 40 8 58 0c20-8 38 4 54-2v66H0z" fill="#1D6468"/>
+        <path d="M0 130c24-10 44 8 66 0c18-6 34 4 46-2v40H0z" fill="#144C52"/>
+        <path d="M0 152c22-8 40 4 58-1c20-5 36 4 54 1v16H0z" fill="#0D3740"/>
+        <path d="M76 98v30" stroke="#0B1B22" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M74 100L58 124h16z" fill="#F3E8D0"/>
+        <path d="M78 104L91 124h-13z" fill="#E8D6B7"/>
+        <path d="M61 128h30l-5 8H66z" fill="#0B1B22"/>
+        <path d="M41 88q2.5-2.5 5 0q2.5-2.5 5 0" stroke="#0B1B22" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+      </g>
+      <rect width="112" height="168" rx="10" fill="none" stroke="#F4E8D4" stroke-opacity="0.36" stroke-width="1.2"/>
+    </g>
+
+    <!-- poster 4: premiere curtains / star -->
+    <g transform="translate(459 104)" filter="url(#posterShadow2)">
+      <g clip-path="url(#posterClip2)">
+        <rect width="112" height="168" fill="url(#p4Bg)"/>
+        <circle cx="56" cy="79" r="50" fill="url(#p4Spot)"/>
+        <path d="M0 0h112v22c-16 6-28-2-42 2s-28 4-42-2S16 28 0 22z" fill="#3A0D17"/>
+        <path d="M0 0h27c-4 30-2 56 4 82c-3 27-6 56-4 86H0z" fill="#4A1320"/>
+        <path d="M112 0H85c4 30 2 56-4 82c3 27 6 56 4 86h27z" fill="#4A1320"/>
+        <path d="M27 0c-4 30-2 56 4 82c-3 27-6 56-4 86" stroke="#B88742" stroke-opacity="0.55" stroke-width="1.1"/>
+        <path d="M85 0c4 30 2 56-4 82c3 27 6 56 4 86" stroke="#B88742" stroke-opacity="0.55" stroke-width="1.1"/>
+        <path d="M56 55L62.17 71.51L79.78 72.27L65.99 83.24L70.69 100.23L56 90.5L41.31 100.23L46.01 83.24L32.22 72.27L49.83 71.51Z" fill="#F4DDA5" fill-opacity="0.96"/>
+        <g fill="#F4DDA5" fill-opacity="0.7">
+          <circle cx="31" cy="42" r="1.2"/>
+          <circle cx="81" cy="32" r="1"/>
+          <circle cx="88" cy="108" r="1.1"/>
+          <circle cx="24" cy="120" r="0.9"/>
         </g>
       </g>
-    </g>
-
-    <!-- flip arrow -->
-    <g>
-      <circle cx="320" cy="166" r="20" fill="#FFFDF8" stroke="#CDBFAA" stroke-width="1.2"/>
-      <path d="M309 166h21m-7-5.5l7 5.5-7 5.5" stroke="#8E7B61" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect width="112" height="168" rx="10" fill="none" stroke="#EED9AE" stroke-opacity="0.38" stroke-width="1.2"/>
     </g>
 
     <rect x="0.7" y="0.7" width="638.6" height="298.6" rx="25.5" stroke="#E7DFD2" stroke-width="1.4"/>
