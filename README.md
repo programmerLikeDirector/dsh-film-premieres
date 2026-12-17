@@ -2,7 +2,7 @@
 
 A DeepSeek Harness plugin that adds a **Premieres** panel to the sidebar, showing today's film premieres for mainland China, Hong Kong and North America, and films newly added to four US streaming platforms.
 
-![Product illustration of the Premieres panel with region and date filters and five film posters](docs/preview.svg)
+![Product illustration of the Premieres panel with theatrical/streaming and region filters and five film posters](docs/preview.svg)
 
 Source and issues: <https://github.com/programmerLikeDirector/dsh-film-premieres>.
 

@@ -89,7 +89,6 @@
 
     <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif">
       <text x="58" y="38" font-size="26" font-weight="700" fill="#1A1A1A">今日首映</text>
-      <text x="58" y="56" font-size="13" fill="#8A8A8A">2026-12-18 · 5 部影片</text>
 
       <g>
         <rect x="58" y="61" width="58" height="23" rx="11.5" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.4"/>
@@ -109,67 +108,10 @@
         <text x="263" y="104" font-size="12" text-anchor="middle" fill="#8A8A8A">北美</text>
       </g>
 
-      <g>
-      <g>
-        <rect x="58" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="87" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周一</text>
-        <text x="87" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/14</text>
-        
-      </g>
-      <g>
-        <rect x="120" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="149" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周二</text>
-        <text x="149" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/15</text>
-        
-      </g>
-      <g>
-        <rect x="182" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="211" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周三</text>
-        <text x="211" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/16</text>
-        
-      </g>
-      <g>
-        <rect x="244" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="273" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">今天</text>
-        <text x="273" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/17</text>
-        <circle cx="273" cy="145" r="1.8" fill="#1F1F1F"/>
-      </g>
-      <g>
-        <rect x="306" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1.4"/>
-        <text x="335" y="126" font-size="9.5" text-anchor="middle" fill="#1F1F1F">周五</text>
-        <text x="335" y="140" font-size="11.5" text-anchor="middle" fill="#1F1F1F">12/18</text>
-        
-      </g>
-      <g>
-        <rect x="368" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="397" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周六</text>
-        <text x="397" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/19</text>
-        
-      </g>
-      <g>
-        <rect x="430" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="459" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周日</text>
-        <text x="459" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/20</text>
-        
-      </g>
-      <g>
-        <rect x="492" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="521" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周一</text>
-        <text x="521" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/21</text>
-        
-      </g>
-      <g>
-        <rect x="554" y="114" width="58" height="34" rx="8" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"/>
-        <text x="583" y="126" font-size="9.5" text-anchor="middle" fill="#8A8A8A">周二</text>
-        <text x="583" y="140" font-size="11.5" text-anchor="middle" fill="#666666">12/22</text>
-        
-      </g>
-      </g>
-      <line x1="28" y1="150" x2="612" y2="150" stroke="#ECECEC"/>
     </g>
 
     <!-- poster 1: sunset / dunes / figure -->
-    <g transform="translate(64 154) scale(0.785714)" filter="url(#posterShadow2)">
+    <g transform="translate(34 122) scale(0.892857)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p1Sky)"/>
         <circle cx="56" cy="68" r="38" fill="url(#p1Glow)"/>
@@ -185,7 +127,7 @@
     </g>
 
     <!-- poster 2: noir city -->
-    <g transform="translate(170 154) scale(0.785714)" filter="url(#posterShadow2)">
+    <g transform="translate(152 122) scale(0.892857)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p2Sky)"/>
         <circle cx="80" cy="41" r="31" fill="url(#p2MoonGlow)"/>
@@ -228,7 +170,7 @@
     </g>
 
     <!-- poster 3: teal sea / sailboat -->
-    <g transform="translate(276 154) scale(0.785714)" filter="url(#posterShadow2)">
+    <g transform="translate(270 122) scale(0.892857)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p3Sky)"/>
         <circle cx="34" cy="45" r="36" fill="url(#p3Glow)"/>
@@ -246,7 +188,7 @@
     </g>
 
     <!-- poster 4: premiere curtains / star -->
-    <g transform="translate(382 154) scale(0.785714)" filter="url(#posterShadow2)">
+    <g transform="translate(388 122) scale(0.892857)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p4Bg)"/>
         <circle cx="56" cy="79" r="50" fill="url(#p4Spot)"/>
@@ -267,7 +209,7 @@
     </g>
 
     <!-- poster 5: starfield / planet / rocket -->
-    <g transform="translate(488 154) scale(0.785714)" filter="url(#posterShadow2)">
+    <g transform="translate(506 122) scale(0.892857)" filter="url(#posterShadow2)">
       <g clip-path="url(#posterClip2)">
         <rect width="112" height="168" fill="url(#p5Sky)"/>
         <g fill="#F6E7C5">
