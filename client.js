@@ -118,7 +118,7 @@ window.__ModuleLoader__.load({
 .fp-day .dow{font-size:11px}
 .fp-day .num{font-weight:600;font-size:13px}
 .fp-day .dot{width:4px;height:4px;border-radius:50%;background:var(--dsw-alias-label-primary)}
-.fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.fp-grid{display:grid;grid-template-columns:repeat(auto-fill,218px);gap:18px}
 .fp-card{position:relative;min-width:0;display:flex;flex-direction:column;gap:10px}
 .fp-poster-flip{position:relative;aspect-ratio:2/3;border-radius:10px;perspective:800px}
 .fp-poster-flip.fp-flippable{cursor:pointer}
