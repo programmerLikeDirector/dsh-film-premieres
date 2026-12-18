@@ -829,7 +829,19 @@ async function fetchCn(date, force = false) {
     const future = pool
       .filter((entry) => String(entry.rt ?? '') > date)
       .sort((a, b) => String(a.rt).localeCompare(String(b.rt)))
-    const next = future[0] ? { date: String(future[0].rt), title: String(future[0].nm ?? '') } : null
+    let next = future[0] ? { date: String(future[0].rt), title: String(future[0].nm ?? '') } : null
+    // Maoyan's coming-soon pool includes titles that have no tickets on sale
+    // yet. An empty date must not point at one of those dates as "next".
+    if (items.length === 0 && next) {
+      try {
+        const following = await fetchCn(next.date, force)
+        next = following.items.length > 0
+          ? { date: following.date, title: following.items[0].title }
+          : following.next
+      } catch {
+        next = null
+      }
+    }
 
     return {
       region: 'cn',
