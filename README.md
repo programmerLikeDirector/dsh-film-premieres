@@ -12,7 +12,7 @@ Source and issues: <https://github.com/programmerLikeDirector/dsh-film-premieres
 - Streaming premieres for Netflix, HBO Max, Disney+ and Apple TV+ (US catalogue).
 - On theatrical dates with no new releases, an "On this day" card picks a film from Douban Top250 or Douban High Score that was first released on that month and day in an earlier year.
 - A fixed ±7-day date strip centered on the region's today, plus a "Back to today" action.
-- Click a poster to flip the card and reveal Douban and IMDb links; click the arrow on the back to flip back.
+- Click a poster to flip the card and reveal Douban and IMDb links; click the arrow or a blank area on the back to flip back.
 - A `today_premieres` agent tool that returns the same listings.
 
 ## Requirements
@@ -33,7 +33,7 @@ Refresh the Web page after installation.
 - Open **Premieres** in the sidebar (Chinese UI: 「今日首映」).
 - Switch **Theatrical / Streaming** in the top tabs, then choose a region or streaming platform in the next row.
 - Pick a day in the ±7-day strip; use **Back to today** to reset.
-- Click a poster to flip it. The back shows the Douban and IMDb icons; click them to open the pages in a new tab, or click the arrow to flip back.
+- Click a poster to flip it. The back shows the Douban and IMDb icons; click them to open the pages in a new tab, or click the arrow or a blank area on the back to flip back.
 - **Refresh** re-fetches the selected date.
 
 ## Data sources and privacy

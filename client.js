@@ -277,7 +277,7 @@ window.__ModuleLoader__.load({
           'div',
           {
             className: `fp-poster-flip${hasLinks ? ' fp-flippable' : ''}${flipped ? ' fp-flipped' : ''}`,
-            onClick: hasLinks && !flipped ? () => setFlipped(true) : undefined,
+            onClick: hasLinks ? () => setFlipped((value) => !value) : undefined,
           },
           h(
             'div',
