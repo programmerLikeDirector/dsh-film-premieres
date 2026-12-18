@@ -13,11 +13,13 @@ const CN_TZ = 'Asia/Shanghai'
 const HK_TZ = 'Asia/Hong_Kong'
 const US_TZ = 'America/New_York'
 // Schedule caches live until the region's local midnight: a day's line-up is
-// stable while that day lasts, and the panel's manual refresh bypasses it.
+// stable while that day lasts. Streaming lists use a short TTL instead because
+// JustWatch can add titles throughout the day.
 
 const META_TTL = 10 * 24 * 60 * 60_000
 const POSTER_TTL = 7 * 24 * 60 * 60_000
 const INDEX_TTL = 24 * 60 * 60_000
+const STREAM_TTL = 10 * 60_000
 // A failed lookup must not stick for the whole metadata lifetime.
 const NEG_TTL = 60 * 60_000
 const ENRICH_NEG_TTL = 6 * 60 * 60_000
@@ -1388,10 +1390,12 @@ function parseJustwatchNewPage(html) {
   return byDate
 }
 
-async function getJustwatchNew(platform) {
+async function getJustwatchNew(platform, force = false) {
   const key = `jw:new:${platform}`
-  const cached = dayGet(key)
-  if (cached !== undefined) return cached
+  if (!force) {
+    const cached = cacheGet(key, STREAM_TTL)
+    if (cached !== undefined) return cached
+  }
   const running = inflight.get(key)
   if (running) return running
   const task = (async () => {
@@ -1407,7 +1411,7 @@ async function getJustwatchNew(platform) {
   inflight.set(key, task)
   try {
     const value = await task
-    daySet(key, value, US_TZ)
+    cacheSet(key, value)
     return value
   } finally {
     inflight.delete(key)
@@ -1440,7 +1444,7 @@ async function getJustwatchMovie(slug) {
     try {
       const html = await fetchText(
         `https://www.justwatch.com/us/movie/${slug}`,
-        { ...BROWSER_HEADERS, AcceptLanguage: 'en-US,en;q=0.9' },
+        { ...BROWSER_HEADERS, 'Accept-Language': 'en-US,en;q=0.9' },
         18000,
       )
       for (const match of html.matchAll(
@@ -1483,13 +1487,13 @@ async function fetchStreaming(platform, date, force = false) {
   if (!platformLabel) throw new Error(`unsupported platform: ${platform}`)
   const today = todayInTz(US_TZ)
   const key = `stream:${platform}:${date}`
-  const cached = force ? undefined : dayGet(key)
+  const cached = force ? undefined : cacheGet(key, STREAM_TTL)
   if (cached !== undefined) return cached
   const running = inflight.get(key)
   if (running) return running
 
   const task = (async () => {
-    const byDate = await getJustwatchNew(platform)
+    const byDate = await getJustwatchNew(platform, force)
     const movies = byDate.get(date) ?? []
     const items = await mapLimit(movies, 3, async (movie) => {
       const detail = await getJustwatchMovie(movie.slug)
@@ -1537,14 +1541,19 @@ async function fetchStreaming(platform, date, force = false) {
       source: 'justwatch',
       fetchedAt: new Date().toISOString(),
       degraded: false,
-      note: date > today ? 'JustWatch 只记录已发生的上线，未来日期暂无数据。' : undefined,
+      note:
+        date > today
+          ? 'JustWatch 只记录已发生的上线，未来日期暂无数据。'
+          : date === today && items.length === 0
+            ? 'JustWatch 当日上新记录可能稍晚更新；可先查看前一日。'
+            : undefined,
     }
   })()
 
   inflight.set(key, task)
   try {
     const value = await task
-    daySet(key, value, US_TZ)
+    cacheSet(key, value)
     return value
   } finally {
     inflight.delete(key)
