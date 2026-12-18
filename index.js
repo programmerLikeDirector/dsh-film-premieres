@@ -32,7 +32,7 @@ const HISTORY_REGION_ORDER = ['cn', 'hk', 'us']
 const HISTORY_BY_DAY = (() => {
   const byDay = new Map()
   try {
-    const file = new URL('./data/history-top250.json', import.meta.url)
+    const file = new URL('./data/history.json', import.meta.url)
     const data = JSON.parse(readFileSync(file, 'utf8'))
     for (const film of Array.isArray(data?.items) ? data.items : []) {
       const date = String(film?.globalReleaseDate ?? '')
@@ -42,7 +42,11 @@ const HISTORY_BY_DAY = (() => {
       byDay.get(md).push(film)
     }
     for (const films of byDay.values()) {
-      films.sort((a, b) => (Number(a.doubanRank) || 9999) - (Number(b.doubanRank) || 9999))
+      films.sort(
+        (a, b) =>
+          (Number(a.doubanRank) || 9999) - (Number(b.doubanRank) || 9999) ||
+          (Number(b.doubanRating) || 0) - (Number(a.doubanRating) || 0),
+      )
     }
   } catch {
     // Keep the historical fallback optional if the snapshot is unavailable.
@@ -1696,7 +1700,7 @@ function formatToolResult(result) {
       ].filter(Boolean).join(', ')
       lines.push(
         `- history: ${h.title}${h.year ? ` (${h.year})` : ''} — first released ${h.globalReleaseDate}` +
-          `${h.doubanRank ? `; Douban Top250 #${h.doubanRank}` : ''}` +
+          `${h.doubanRank ? `; Douban Top250 #${h.doubanRank}` : h.sources?.includes('douban-high-score') ? '; Douban High Score' : ''}` +
           `${ratings ? `; ${ratings}` : ''}`,
       )
     }
@@ -1973,7 +1977,7 @@ export function apply(ctx) {
   ctx.tools.register({
     name: 'today_premieres',
     description:
-      'List films premiering today: theatrical releases by region (cn mainland China, hk Hong Kong, us North America), or films newly added to a US streaming platform (netflix, max, disney-plus, apple-tv-plus). Returns poster, director, lead cast and runtime. When a theatrical region has no releases, may include one Douban Top250 film first released on the same month and day in an earlier year.',
+      'List films premiering today: theatrical releases by region (cn mainland China, hk Hong Kong, us North America), or films newly added to a US streaming platform (netflix, max, disney-plus, apple-tv-plus). Returns poster, director, lead cast and runtime. When a theatrical region has no releases, may include one Douban Top250 or Douban High Score film first released on the same month and day in an earlier year.',
     parameters: {
       type: 'object',
       additionalProperties: false,

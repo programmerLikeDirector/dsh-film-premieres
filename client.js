@@ -64,6 +64,7 @@ window.__ModuleLoader__.load({
       'history.title': '历史上的今天',
       'history.first': '全球首次上映',
       'history.top': '豆瓣 Top250',
+      'history.highScore': '豆瓣高分',
       'history.douban': '豆瓣',
       'history.imdb': 'IMDb',
     }
@@ -100,6 +101,7 @@ window.__ModuleLoader__.load({
       'history.title': 'On this day',
       'history.first': 'First released',
       'history.top': 'Douban Top 250',
+      'history.highScore': 'Douban High Score',
       'history.douban': 'Douban',
       'history.imdb': 'IMDb',
     }
@@ -410,7 +412,11 @@ window.__ModuleLoader__.load({
       const meta = [
         item.globalReleaseDate,
         t('history.first'),
-        item.doubanRank ? `${t('history.top')} #${item.doubanRank}` : '',
+        item.doubanRank
+          ? `${t('history.top')} #${item.doubanRank}`
+          : (item.sources || []).includes('douban-high-score')
+            ? t('history.highScore')
+            : '',
         item.doubanRating ? `${t('history.douban')} ${score(item.doubanRating)}` : '',
         item.imdbScore ? `${t('history.imdb')} ${score(item.imdbScore)}` : '',
       ].filter(Boolean)
