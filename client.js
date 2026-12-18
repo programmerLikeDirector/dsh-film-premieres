@@ -98,7 +98,7 @@ window.__ModuleLoader__.load({
     const t = (key) => dict[key] ?? ZH[key] ?? key
 
     const CSS = `
-.fp-root{min-height:100%;height:100%;overflow:auto;box-sizing:border-box;padding:28px 32px 48px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px}
+.fp-root{min-height:100%;height:100%;overflow:auto;scrollbar-gutter:stable;box-sizing:border-box;padding:28px 32px 48px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px}
 .fp-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
 .fp-title{font-size:20px;font-weight:600;margin:0;line-height:1.3}
 .fp-sub{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:4px}
