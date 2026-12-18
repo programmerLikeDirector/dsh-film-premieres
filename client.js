@@ -41,7 +41,7 @@ window.__ModuleLoader__.load({
       'backToday': '回到今天',
       'empty.title': '今天没有新片首映',
       'empty.title.other': '这一天没有新片首映',
-      'empty.hint': '新片多在周五上映',
+      'empty.hint': '新片多在周五上映，可以换个日期看看。',
       'next': '最近上映',
       'error.title': '数据获取失败',
       'retry': '重试',
