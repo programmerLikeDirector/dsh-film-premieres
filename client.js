@@ -61,6 +61,11 @@ window.__ModuleLoader__.load({
       'empty.stream.title': '这一天没有新片上线',
       'empty.stream.other': '这一天没有新片上线',
       'empty.stream.hint': '流媒体上新以平台当天新增记录为准。',
+      'history.title': '历史上的今天',
+      'history.first': '全球首次上映',
+      'history.top': '豆瓣 Top250',
+      'history.douban': '豆瓣',
+      'history.imdb': 'IMDb',
     }
 
     const EN = {
@@ -92,6 +97,11 @@ window.__ModuleLoader__.load({
       'empty.stream.title': 'No films added today',
       'empty.stream.other': 'No films added on this date',
       'empty.stream.hint': 'Based on each platform’s new additions for the day.',
+      'history.title': 'On this day',
+      'history.first': 'First released',
+      'history.top': 'Douban Top 250',
+      'history.douban': 'Douban',
+      'history.imdb': 'IMDb',
     }
 
     let dict = ZH
@@ -144,6 +154,11 @@ window.__ModuleLoader__.load({
 .fp-flags .fp-flag{background:rgba(128,128,128,0.16);background:color-mix(in srgb, var(--dsw-alias-label-secondary) 16%, transparent);border-radius:4px;padding:1px 4px}
 .fp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:72px 16px;text-align:center;color:var(--dsw-alias-label-secondary)}
 .fp-empty strong{color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600}
+.fp-empty.fp-empty-history{padding:18px 16px 10px}
+.fp-history{width:fit-content;max-width:100%;margin:18px auto 0;padding:16px 18px 18px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
+.fp-history-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:12px}
+.fp-history-kicker{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.fp-history-meta{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
 .fp-error{margin:32px 0;padding:16px 18px;border:1px solid var(--dsw-alias-state-error-primary);border-radius:10px;color:var(--dsw-alias-state-error-primary);font-size:13px}
 .fp-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:90px 16px;font-size:13px;color:var(--dsw-alias-label-secondary)}
 .fp-spinner{width:24px;height:24px;border-radius:50%;border:2px solid var(--dsw-alias-border-l2);border-top-color:var(--dsw-alias-label-primary);animation:fp-spin .8s linear infinite}
@@ -389,6 +404,29 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function HistorySection({ item }) {
+      const score = (value) =>
+        value === null || value === undefined ? '' : Number(value).toFixed(1)
+      const meta = [
+        item.globalReleaseDate,
+        t('history.first'),
+        item.doubanRank ? `${t('history.top')} #${item.doubanRank}` : '',
+        item.doubanRating ? `${t('history.douban')} ${score(item.doubanRating)}` : '',
+        item.imdbScore ? `${t('history.imdb')} ${score(item.imdbScore)}` : '',
+      ].filter(Boolean)
+      return h(
+        'section',
+        { className: 'fp-history' },
+        h(
+          'div',
+          { className: 'fp-history-head' },
+          h('span', { className: 'fp-history-kicker' }, t('history.title')),
+          h('span', { className: 'fp-history-meta' }, meta.join(' · ')),
+        ),
+        h('div', { className: 'fp-grid' }, h(Card, { key: item.id, item })),
+      )
+    }
+
     function Calendar({ today, selected, onPick }) {
       // Fixed window centred on the region's current day; selecting a day does
       // not re-centre the strip.
@@ -595,13 +633,17 @@ window.__ModuleLoader__.load({
             : isOtherDay
               ? t('empty.title.other')
               : t('empty.title')
-        content = h(
+        const history = mode === 'cinema' && data.history ? data.history : null
+        const empty = h(
           'div',
-          { className: 'fp-empty' },
+          { className: `fp-empty${history ? ' fp-empty-history' : ''}` },
           h('strong', null, emptyTitle),
           h('span', null, mode === 'streaming' ? t('empty.stream.hint') : t('empty.hint')),
           data.next ? h('span', null, `${t('next')}：${data.next.date}《${data.next.title}》`) : null,
         )
+        content = history
+          ? h(React.Fragment, null, empty, h(HistorySection, { item: history }))
+          : empty
       } else {
         content = h(
           'div',

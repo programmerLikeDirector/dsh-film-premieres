@@ -38,6 +38,7 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
+    "data",
     "docs",
     "icon.svg",
     "README.md",
@@ -51,5 +52,11 @@
       "platform": "web",
       "immediately": true
     }
+  },
+  "scripts": {
+    "build:history": "node scripts/build-history.mjs"
+  },
+  "devDependencies": {
+    "simple-justwatch-js": "^1.0.2"
   }
 }

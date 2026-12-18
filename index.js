@@ -6,6 +6,8 @@
  * - hk: Broadway Circuit (cinema.com.hk) ticket page RSC payload
  * - us: Box Office Mojo calendar + The Numbers for director
  */
+import { readFileSync } from 'node:fs'
+
 export const name = 'film-premieres'
 export const inject = ['tools', 'webServer']
 
@@ -25,6 +27,52 @@ const NEG_TTL = 60 * 60_000
 const ENRICH_NEG_TTL = 6 * 60 * 60_000
 const MAX_SWEEP = 14
 const MAX_POSTERS = 80
+
+const HISTORY_REGION_ORDER = ['cn', 'hk', 'us']
+const HISTORY_BY_DAY = (() => {
+  const byDay = new Map()
+  try {
+    const file = new URL('./data/history-top250.json', import.meta.url)
+    const data = JSON.parse(readFileSync(file, 'utf8'))
+    for (const film of Array.isArray(data?.items) ? data.items : []) {
+      const date = String(film?.globalReleaseDate ?? '')
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue
+      const md = date.slice(5)
+      if (!byDay.has(md)) byDay.set(md, [])
+      byDay.get(md).push(film)
+    }
+    for (const films of byDay.values()) {
+      films.sort((a, b) => (Number(a.doubanRank) || 9999) - (Number(b.doubanRank) || 9999))
+    }
+  } catch {
+    // Keep the historical fallback optional if the snapshot is unavailable.
+  }
+  return byDay
+})()
+
+function pickHistory(region, date, emptyRegions = null) {
+  const normalized = String(region ?? 'cn').toLowerCase()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date ?? ''))) return null
+  const films = (HISTORY_BY_DAY.get(String(date).slice(5)) ?? []).filter(
+    (film) => film.globalReleaseDate < date,
+  )
+  if (films.length === 0) return null
+  const regions = (Array.isArray(emptyRegions) ? emptyRegions : HISTORY_REGION_ORDER).filter((r) =>
+    HISTORY_REGION_ORDER.includes(r),
+  )
+  const regionIndex = regions.indexOf(normalized)
+  const film = films[(regionIndex < 0 ? 0 : regionIndex) % films.length]
+  return {
+    ...film,
+    region: normalized,
+    releaseDate: film.globalReleaseDate,
+    originalTitle: film.title,
+    links: {
+      ...(film.doubanUrl ? { douban: film.doubanUrl } : {}),
+      ...(film.imdbUrl ? { imdb: film.imdbUrl } : {}),
+    },
+  }
+}
 
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
@@ -1564,13 +1612,46 @@ async function fetchStreaming(platform, date, force = false) {
 // Query dispatch, tool, and HTTP routes
 // ---------------------------------------------------------------------------
 
+async function fetchRegion(region, day, force = false) {
+  if (region === 'cn') return fetchCn(day ?? todayInTz(CN_TZ), force)
+  if (region === 'hk') return fetchHk(day ?? todayInTz(HK_TZ), force)
+  if (region === 'us') return fetchUs(day ?? todayInTz(US_TZ), force)
+  throw new Error(`unsupported region: ${region}`)
+}
+
+async function emptyHistoryRegions(selected, date, force = false) {
+  const empty = { [selected]: true }
+  await Promise.all(
+    HISTORY_REGION_ORDER.filter((region) => region !== selected).map(async (region) => {
+      try {
+        const result = await fetchRegion(region, date, force)
+        empty[region] = result.items.length === 0
+      } catch {
+        empty[region] = false
+      }
+    }),
+  )
+  return HISTORY_REGION_ORDER.filter((region) => empty[region])
+}
+
 async function query(region, date, force = false) {
   const normalized = String(region ?? 'cn').toLowerCase()
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(date ?? '')) ? String(date) : null
-  if (normalized === 'cn') return fetchCn(day ?? todayInTz(CN_TZ), force)
-  if (normalized === 'hk') return fetchHk(day ?? todayInTz(HK_TZ), force)
-  if (normalized === 'us') return fetchUs(day ?? todayInTz(US_TZ), force)
-  throw new Error(`unsupported region: ${normalized}`)
+  const result = await fetchRegion(normalized, day, force)
+
+  if (result.items.length === 0) {
+    const films = (HISTORY_BY_DAY.get(String(result.date).slice(5)) ?? []).filter(
+      (film) => film.globalReleaseDate < result.date,
+    )
+    if (films.length > 0) {
+      const emptyRegions = films.length > 1
+        ? await emptyHistoryRegions(normalized, result.date, force)
+        : [normalized]
+      const history = pickHistory(normalized, result.date, emptyRegions)
+      if (history) return { ...result, history }
+    }
+  }
+  return result
 }
 
 function formatToolResult(result) {
@@ -1595,6 +1676,18 @@ function formatToolResult(result) {
         : '- no theatrical premiere on this date',
     )
     if (result.next) lines.push(`- next listed: ${result.next.date} ${result.next.title}`)
+    if (result.history) {
+      const h = result.history
+      const ratings = [
+        h.doubanRating ? `Douban ${Number(h.doubanRating).toFixed(1)}` : '',
+        h.imdbScore ? `IMDb ${Number(h.imdbScore).toFixed(1)}` : '',
+      ].filter(Boolean).join(', ')
+      lines.push(
+        `- history: ${h.title}${h.year ? ` (${h.year})` : ''} — first released ${h.globalReleaseDate}` +
+          `${h.doubanRank ? `; Douban Top250 #${h.doubanRank}` : ''}` +
+          `${ratings ? `; ${ratings}` : ''}`,
+      )
+    }
   }
   lines.push(`(source: ${result.source}, fetched ${result.fetchedAt})`)
   return lines.join('\n')
@@ -1868,7 +1961,7 @@ export function apply(ctx) {
   ctx.tools.register({
     name: 'today_premieres',
     description:
-      'List films premiering today: theatrical releases by region (cn mainland China, hk Hong Kong, us North America), or films newly added to a US streaming platform (netflix, max, disney-plus, apple-tv-plus). Returns poster, director, lead cast and runtime.',
+      'List films premiering today: theatrical releases by region (cn mainland China, hk Hong Kong, us North America), or films newly added to a US streaming platform (netflix, max, disney-plus, apple-tv-plus). Returns poster, director, lead cast and runtime. When a theatrical region has no releases, may include one Douban Top250 film first released on the same month and day in an earlier year.',
     parameters: {
       type: 'object',
       additionalProperties: false,
