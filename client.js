@@ -63,8 +63,6 @@ window.__ModuleLoader__.load({
       'empty.stream.hint': '流媒体上新以平台当天新增记录为准。',
       'history.title': '历史上的今天',
       'history.first': '全球首次上映',
-      'history.top': '豆瓣 Top250',
-      'history.highScore': '豆瓣高分',
       'history.douban': '豆瓣',
       'history.imdb': 'IMDb',
     }
@@ -100,8 +98,6 @@ window.__ModuleLoader__.load({
       'empty.stream.hint': 'Based on each platform’s new additions for the day.',
       'history.title': 'On this day',
       'history.first': 'First released',
-      'history.top': 'Douban Top 250',
-      'history.highScore': 'Douban High Score',
       'history.douban': 'Douban',
       'history.imdb': 'IMDb',
     }
@@ -156,11 +152,12 @@ window.__ModuleLoader__.load({
 .fp-flags .fp-flag{background:rgba(128,128,128,0.16);background:color-mix(in srgb, var(--dsw-alias-label-secondary) 16%, transparent);border-radius:4px;padding:1px 4px}
 .fp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:72px 16px;text-align:center;color:var(--dsw-alias-label-secondary)}
 .fp-empty strong{color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600}
-.fp-empty.fp-empty-history{padding:18px 16px 10px}
-.fp-history{width:fit-content;max-width:100%;margin:18px auto 0;padding:16px 18px 18px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
+.fp-empty.fp-empty-history{align-items:flex-start;text-align:left;padding:18px 0 10px}
+.fp-history{width:fit-content;max-width:100%;margin:18px 0 0;padding:16px 18px 18px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
 .fp-history-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:12px}
 .fp-history-kicker{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .fp-history-meta{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
+.fp-history .fp-name{height:auto;min-height:0;display:block;overflow:visible}
 .fp-error{margin:32px 0;padding:16px 18px;border:1px solid var(--dsw-alias-state-error-primary);border-radius:10px;color:var(--dsw-alias-state-error-primary);font-size:13px}
 .fp-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:90px 16px;font-size:13px;color:var(--dsw-alias-label-secondary)}
 .fp-spinner{width:24px;height:24px;border-radius:50%;border:2px solid var(--dsw-alias-border-l2);border-top-color:var(--dsw-alias-label-primary);animation:fp-spin .8s linear infinite}
@@ -412,11 +409,6 @@ window.__ModuleLoader__.load({
       const meta = [
         item.globalReleaseDate,
         t('history.first'),
-        item.doubanRank
-          ? `${t('history.top')} #${item.doubanRank}`
-          : (item.sources || []).includes('douban-high-score')
-            ? t('history.highScore')
-            : '',
         item.doubanRating ? `${t('history.douban')} ${score(item.doubanRating)}` : '',
         item.imdbScore ? `${t('history.imdb')} ${score(item.imdbScore)}` : '',
       ].filter(Boolean)
