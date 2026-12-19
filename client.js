@@ -109,6 +109,56 @@ window.__ModuleLoader__.load({
     let dict = ZH
     const t = (key) => dict[key] ?? ZH[key] ?? key
 
+    const ANIMATION_CACHE_NAME = 'dsh-film-premieres-anim-v1'
+    const animationAssetCache = new Map()
+
+    const isSafariBrowser = () => {
+      const ua = navigator.userAgent || ''
+      return /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|Edg|OPR|Android/i.test(ua)
+    }
+
+    const animationSrcFor = (item) => {
+      if (!item || item.animate !== true) return ''
+      const fallback = item.animationFallback || ''
+      return isSafariBrowser() && fallback ? fallback : item.animation || fallback
+    }
+
+    // Prefetch + Cache Storage. The Map deduplicates concurrent fetches; the
+    // browser cache keeps the bytes across refreshes. Both paths are keyed by
+    // the remote animation URL and are shared by all titles generically.
+    const loadAnimationAsset = (url) => {
+      if (!url) return Promise.resolve('')
+      const existing = animationAssetCache.get(url)
+      if (existing) return existing
+      const pending = (async () => {
+        if (typeof caches !== 'undefined') {
+          try {
+            const cache = await caches.open(ANIMATION_CACHE_NAME)
+            const hit = await cache.match(url)
+            if (hit) return URL.createObjectURL(await hit.blob())
+          } catch {
+            // Cache Storage can be unavailable (for example, insecure origins).
+          }
+        }
+        const response = await fetch(url)
+        if (!response.ok) throw new Error(`animation HTTP ${response.status}`)
+        if (typeof caches !== 'undefined') {
+          try {
+            const cache = await caches.open(ANIMATION_CACHE_NAME)
+            await cache.put(url, response.clone())
+          } catch {
+            // The in-memory object URL below still makes this click immediate.
+          }
+        }
+        return URL.createObjectURL(await response.blob())
+      })().catch((error) => {
+        animationAssetCache.delete(url)
+        throw error
+      })
+      animationAssetCache.set(url, pending)
+      return pending
+    }
+
     const CSS = `
 .fp-root{min-height:100%;height:100%;overflow:auto;scrollbar-gutter:stable;box-sizing:border-box;padding:28px 32px 48px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px}
 .fp-anim-overlay{position:fixed;z-index:1000;overflow:hidden;pointer-events:none;background:transparent}
@@ -487,21 +537,26 @@ window.__ModuleLoader__.load({
       const animationSeq = React.useRef(0)
       const [overlay, setOverlay] = React.useState(null)
 
-      const playAnimation = (item) => {
+      const playAnimation = async (item) => {
         if (!item || !item.animate) return
         const root = rootRef.current
         if (!root) return
         const box = root.getBoundingClientRect()
         if (box.width <= 0 || box.height <= 0) return
-        const userAgent = navigator.userAgent || ''
-        const isSafari =
-          /Safari/.test(userAgent) && !/Chrome|CriOS|FxiOS|Edg|OPR|Android/i.test(userAgent)
         const fallback = item.animationFallback || ''
-        const useFallback = isSafari && Boolean(fallback)
-        const src = useFallback ? fallback : item.animation || fallback
-        if (!src) return
+        const useFallback = isSafariBrowser() && Boolean(fallback)
+        const originalSrc = useFallback ? fallback : item.animation || fallback
+        if (!originalSrc) return
+        const requestKey = ++animationSeq.current
+        let src = originalSrc
+        try {
+          src = await loadAnimationAsset(originalSrc)
+        } catch {
+          // Keep the direct URL as a last-resort path on a prefetch failure.
+        }
+        if (requestKey !== animationSeq.current) return
         setOverlay({
-          key: ++animationSeq.current,
+          key: requestKey,
           src,
           fallback,
           kind: useFallback ? 'image' : 'video',
@@ -595,6 +650,13 @@ window.__ModuleLoader__.load({
           ? PLATFORMS.find((entry) => entry.id === platform)
           : REGIONS.find((entry) => entry.id === region)
       const data = state.data
+      React.useEffect(() => {
+        if (!data || !Array.isArray(data.items)) return
+        for (const item of data.items) {
+          const url = animationSrcFor(item)
+          if (url) loadAnimationAsset(url).catch(() => {})
+        }
+      }, [data])
       const count = data && Array.isArray(data.items) ? data.items.length : 0
       const today = (data && data.today) || LOCAL_TODAY
       const shownDate = (data && data.date) || date || today
@@ -757,15 +819,20 @@ window.__ModuleLoader__.load({
                   onEnded: () =>
                     setOverlay((current) => (current && current.key === overlay.key ? null : current)),
                   onError: () => {
-                    if (overlay.fallback && overlay.fallback !== overlay.src) {
-                      setOverlay((current) =>
-                        current && current.key === overlay.key
-                          ? { ...current, src: overlay.fallback, kind: 'image' }
-                          : current,
-                      )
-                    } else {
+                    if (!overlay.fallback) {
                       setOverlay((current) => (current && current.key === overlay.key ? null : current))
+                      return
                     }
+                    const key = overlay.key
+                    loadAnimationAsset(overlay.fallback)
+                      .catch(() => overlay.fallback)
+                      .then((src) => {
+                        setOverlay((current) =>
+                          current && current.key === key
+                            ? { ...current, src, kind: 'image' }
+                            : current,
+                        )
+                      })
                   },
                 }),
           )
