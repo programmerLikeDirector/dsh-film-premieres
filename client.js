@@ -55,6 +55,7 @@ window.__ModuleLoader__.load({
       'missing': '--',
       'preview': '点映',
       'rerelease': '重映',
+      'series': '剧集',
       'event': '特别放映',
       'flip': '查看外部链接',
       'count': '部影片',
@@ -90,6 +91,7 @@ window.__ModuleLoader__.load({
       'missing': '--',
       'preview': 'Preview',
       'rerelease': 'Re-release',
+      'series': 'TV series',
       'event': 'Special screening',
       'flip': 'External links',
       'count': 'films',
@@ -109,6 +111,8 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .fp-root{min-height:100%;height:100%;overflow:auto;scrollbar-gutter:stable;box-sizing:border-box;padding:28px 32px 48px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px}
+.fp-anim-overlay{position:fixed;z-index:1000;overflow:hidden;pointer-events:none;background:transparent}
+.fp-anim-overlay video,.fp-anim-overlay img{display:block;width:100%;height:100%;object-fit:cover;background:transparent;pointer-events:none}
 .fp-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
 .fp-title{font-size:20px;font-weight:600;margin:0;line-height:1.3}
 .fp-sub{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:4px}
@@ -258,7 +262,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Card({ item }) {
+    function Card({ item, onFlipToBack }) {
       const [broken, setBroken] = React.useState(false)
       const [flipped, setFlipped] = React.useState(false)
       const src = posterSrc(item.posterUrl, item.title, item.region, item.originalTitle)
@@ -266,12 +270,21 @@ window.__ModuleLoader__.load({
       const director = item.director || t('missing')
       const runtime = item.runtimeMinutes ? `${item.runtimeMinutes} ${t('minutes')}` : t('missing')
       const badges = []
-      if (item.isEvent) badges.push({ kind: 'event', label: t('event') })
-      if (item.isPreview) badges.push({ kind: 'preview', label: t('preview') })
-      if (item.isReRelease) badges.push({ kind: 'rerelease', label: t('rerelease') })
+      if (item.tag) {
+        badges.push({ kind: 'tag', label: item.tag })
+      } else {
+        if (item.isEvent) badges.push({ kind: 'event', label: t('event') })
+        if (item.isPreview) badges.push({ kind: 'preview', label: t('preview') })
+        if (item.isReRelease) badges.push({ kind: 'rerelease', label: t('rerelease') })
+        if (item.isSeries) badges.push({ kind: 'series', label: t('series') })
+      }
 
       const links = item.links || {}
       const hasLinks = Boolean(links.douban || links.imdb)
+      const flip = () => {
+        if (!flipped) onFlipToBack?.(item)
+        setFlipped((value) => !value)
+      }
       return h(
         'div',
         { className: 'fp-card' },
@@ -279,7 +292,7 @@ window.__ModuleLoader__.load({
           'div',
           {
             className: `fp-poster-flip${hasLinks ? ' fp-flippable' : ''}${flipped ? ' fp-flipped' : ''}`,
-            onClick: hasLinks ? () => setFlipped((value) => !value) : undefined,
+            onClick: hasLinks ? flip : undefined,
           },
           h(
             'div',
@@ -344,13 +357,13 @@ window.__ModuleLoader__.load({
                       },
                       onClick: (event) => {
                         event.stopPropagation()
-                        setFlipped((value) => !value)
+                        flip()
                       },
                       onKeyDown: (event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault()
                           event.stopPropagation()
-                          setFlipped((value) => !value)
+                          flip()
                         }
                       },
                     },
@@ -470,6 +483,59 @@ window.__ModuleLoader__.load({
       })
       const abortRef = React.useRef(null)
       const lastManualRef = React.useRef(0)
+      const rootRef = React.useRef(null)
+      const animationSeq = React.useRef(0)
+      const [overlay, setOverlay] = React.useState(null)
+
+      const playAnimation = (item) => {
+        if (!item || !item.animate) return
+        const root = rootRef.current
+        if (!root) return
+        const box = root.getBoundingClientRect()
+        if (box.width <= 0 || box.height <= 0) return
+        const userAgent = navigator.userAgent || ''
+        const isSafari =
+          /Safari/.test(userAgent) && !/Chrome|CriOS|FxiOS|Edg|OPR|Android/i.test(userAgent)
+        const fallback = item.animationFallback || ''
+        const useFallback = isSafari && Boolean(fallback)
+        const src = useFallback ? fallback : item.animation || fallback
+        if (!src) return
+        setOverlay({
+          key: ++animationSeq.current,
+          src,
+          fallback,
+          kind: useFallback ? 'image' : 'video',
+          left: box.left,
+          top: box.top,
+          width: box.width,
+          height: box.height,
+        })
+      }
+
+      const overlayKey = overlay ? overlay.key : null
+
+      React.useEffect(() => {
+        if (!overlay) return
+        const key = overlay.key
+        const timer = window.setTimeout(() => {
+          setOverlay((current) => (current && current.key === key ? null : current))
+        }, 15000)
+        const onResize = () => {
+          const root = rootRef.current
+          if (!root) return
+          const box = root.getBoundingClientRect()
+          setOverlay((current) =>
+            current && current.key === key
+              ? { ...current, left: box.left, top: box.top, width: box.width, height: box.height }
+              : current,
+          )
+        }
+        window.addEventListener('resize', onResize)
+        return () => {
+          window.clearTimeout(timer)
+          window.removeEventListener('resize', onResize)
+        }
+      }, [overlayKey])
 
       const load = React.useCallback(
         (nextMode, nextRegion, nextPlatform, nextDate, force = false) => {
@@ -648,13 +714,66 @@ window.__ModuleLoader__.load({
         content = h(
           'div',
           { className: 'fp-grid' },
-          ...(data ? data.items : []).map((item) => h(Card, { key: item.id, item })),
+          ...(data ? data.items : []).map((item) =>
+            h(Card, { key: item.id, item, onFlipToBack: playAnimation }),
+          ),
         )
       }
 
+      const overlayNode = overlay
+        ? h(
+            'div',
+            {
+              key: overlay.key,
+              className: 'fp-anim-overlay',
+              'aria-hidden': true,
+              style: {
+                left: overlay.left,
+                top: overlay.top,
+                width: overlay.width,
+                height: overlay.height,
+              },
+            },
+            overlay.kind === 'image'
+              ? h('img', {
+                  src: overlay.src,
+                  alt: '',
+                  draggable: false,
+                  onLoad: () => {
+                    const key = overlay.key
+                    window.setTimeout(() => {
+                      setOverlay((current) => (current && current.key === key ? null : current))
+                    }, 5200)
+                  },
+                  onError: () =>
+                    setOverlay((current) => (current && current.key === overlay.key ? null : current)),
+                })
+              : h('video', {
+                  src: overlay.src,
+                  autoPlay: true,
+                  muted: true,
+                  playsInline: true,
+                  preload: 'auto',
+                  onEnded: () =>
+                    setOverlay((current) => (current && current.key === overlay.key ? null : current)),
+                  onError: () => {
+                    if (overlay.fallback && overlay.fallback !== overlay.src) {
+                      setOverlay((current) =>
+                        current && current.key === overlay.key
+                          ? { ...current, src: overlay.fallback, kind: 'image' }
+                          : current,
+                      )
+                    } else {
+                      setOverlay((current) => (current && current.key === overlay.key ? null : current))
+                    }
+                  },
+                }),
+          )
+        : null
+
       return h(
         'div',
-        { className: 'fp-root' },
+        { className: 'fp-root', ref: rootRef },
         h('style', null, CSS),
         header,
         modeTabs,
@@ -670,6 +789,7 @@ window.__ModuleLoader__.load({
                 .join(' · '),
             )
           : null,
+        overlayNode,
       )
     }
 

@@ -1444,12 +1444,26 @@ const SPECIALS_URLS = [
   'https://raw.githubusercontent.com/programmerLikeDirector/dsh-film-premieres/main/data/specials.json',
   'https://cdn.jsdelivr.net/gh/programmerLikeDirector/dsh-film-premieres@main/data/specials.json',
 ]
+const SPECIALS_ASSET_BASE =
+  'https://raw.githubusercontent.com/programmerLikeDirector/dsh-film-premieres/main/'
 const SPECIALS_TTL = 24 * 60 * 60_000
 const SPECIALS_RETRY = 10 * 60_000
 const SPECIALS_META_TTL = 10 * 24 * 60 * 60_000
 const SPECIALS_NEGATIVE_TTL = 30 * 60_000
 const { SimpleJustWatch } = nodeRequire('simple-justwatch-js')
 const specialJustwatch = new SimpleJustWatch()
+
+function parseSpecialAssetUrl(value) {
+  const raw = String(value ?? '').trim()
+  if (!raw) return ''
+  if (/^https?:\/\//i.test(raw)) return raw
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return ''
+  try {
+    return new URL(raw.replace(/^\/+/, ''), SPECIALS_ASSET_BASE).href
+  } catch {
+    return ''
+  }
+}
 
 function parseSpecialItems(payload) {
   const rows = Array.isArray(payload)
@@ -1463,11 +1477,21 @@ function parseSpecialItems(payload) {
     const title = String(row?.title ?? '').trim()
     const date = String(row?.date ?? '').trim()
     const platform = normalizeStreamPlatform(row?.platform)
+    const tag = String(row?.tag ?? '').trim()
+    const animate = row?.animate === true
+    const animation = parseSpecialAssetUrl(row?.animation)
+    const animationFallback = parseSpecialAssetUrl(row?.animationFallback)
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !STREAM_PLATFORMS[platform]) continue
     const key = `${platform}|${date}|${normAnyTitle(title)}`
     if (seen.has(key)) continue
     seen.add(key)
-    items.push({ title, date, platform })
+    items.push({
+      title,
+      date,
+      platform,
+      ...(tag ? { tag } : {}),
+      ...(animate ? { animate: true, animation, animationFallback } : {}),
+    })
   }
   return items
 }
@@ -1658,6 +1682,11 @@ async function resolveSpecialItem(entry) {
     isPreview: false,
     isReRelease: false,
     isEvent: false,
+    isSeries: found?.objectType === 'SHOW',
+    tag: entry.tag || undefined,
+    animate: Boolean(entry.animate),
+    animation: entry.animation || undefined,
+    animationFallback: entry.animationFallback || undefined,
     imdbId: found?.externalIds?.imdbId || undefined,
     source: 'special',
     partial,

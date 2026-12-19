@@ -39,7 +39,7 @@ Refresh the Web page after installation.
 
 ## Special streaming titles
 
-Add entries to `data/specials.json` on the `main` branch. Each entry needs a `title` (Chinese or original English), a `date` (`YYYY-MM-DD`), and a `platform` (`netflix`, `hbo-max`, `disney-plus`, or `apple-tv-plus`). JustWatch/Douban lookup supplies the remaining details. The plugin reads this list from the repository with a 24-hour cache, so a list change does not require a new npm release. **Refresh** bypasses the list cache.
+Add entries to `data/specials.json` on the `main` branch. Each entry needs a `title` (Chinese or original English), a `date` (`YYYY-MM-DD`), and a `platform` (`netflix`, `hbo-max`, `disney-plus`, or `apple-tv-plus`). An optional `tag` string replaces the automatic preview/re-release/series label. Optional `animate: true` plays a full-panel effect when the poster is flipped from front to back; `animation` points at the transparent WebM and `animationFallback` at the Safari APNG (repository-relative paths or absolute HTTPS URLs). The flip and the animation run independently. JustWatch/Douban lookup supplies the remaining details. The plugin reads this list from the repository with a 24-hour cache, so a list change does not require a new npm release. **Refresh** bypasses the list cache.
 
 ## Data sources and privacy
 
