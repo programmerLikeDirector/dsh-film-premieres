@@ -1445,13 +1445,19 @@ const SPECIALS_URLS = [
   'https://cdn.jsdelivr.net/gh/programmerLikeDirector/dsh-film-premieres@main/data/specials.json',
 ]
 const SPECIALS_ASSET_BASE =
-  'https://raw.githubusercontent.com/programmerLikeDirector/dsh-film-premieres/main/'
+  'https://cdn.jsdelivr.net/gh/programmerLikeDirector/dsh-film-premieres@main/'
 const SPECIALS_TTL = 24 * 60 * 60_000
 const SPECIALS_RETRY = 10 * 60_000
 const SPECIALS_META_TTL = 10 * 24 * 60 * 60_000
 const SPECIALS_NEGATIVE_TTL = 30 * 60_000
 const { SimpleJustWatch } = nodeRequire('simple-justwatch-js')
 const specialJustwatch = new SimpleJustWatch()
+const ANIMATION_RULES_URLS = [
+  'https://raw.githubusercontent.com/programmerLikeDirector/dsh-film-premieres/main/data/animations.json',
+  'https://cdn.jsdelivr.net/gh/programmerLikeDirector/dsh-film-premieres@main/data/animations.json',
+]
+const ANIMATION_RULES_TTL = 24 * 60 * 60_000
+const ANIMATION_RULES_RETRY = 10 * 60_000
 
 function parseSpecialAssetUrl(value) {
   const raw = String(value ?? '').trim()
@@ -1478,20 +1484,11 @@ function parseSpecialItems(payload) {
     const date = String(row?.date ?? '').trim()
     const platform = normalizeStreamPlatform(row?.platform)
     const tag = String(row?.tag ?? '').trim()
-    const animate = row?.animate === true
-    const animation = parseSpecialAssetUrl(row?.animation)
-    const animationFallback = parseSpecialAssetUrl(row?.animationFallback)
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !STREAM_PLATFORMS[platform]) continue
     const key = `${platform}|${date}|${normAnyTitle(title)}`
     if (seen.has(key)) continue
     seen.add(key)
-    items.push({
-      title,
-      date,
-      platform,
-      ...(tag ? { tag } : {}),
-      ...(animate ? { animate: true, animation, animationFallback } : {}),
-    })
+    items.push({ title, date, platform, ...(tag ? { tag } : {}) })
   }
   return items
 }
@@ -1547,6 +1544,131 @@ async function getSpecials(force = false) {
     return await specialsInflight
   } finally {
     specialsInflight = null
+  }
+}
+
+function parseAnimationRules(payload) {
+  const rows = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.items)
+      ? payload.items
+      : []
+  const rules = []
+  const seen = new Set()
+  for (const row of rows) {
+    const title = String(row?.title ?? '').trim()
+    const date = String(row?.date ?? '').trim()
+    const platform = normalizeStreamPlatform(row?.platform)
+    const region = String(row?.region ?? '').trim().toLowerCase()
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue
+    if ((platform && region) || (!platform && !region)) continue
+    if (platform && !STREAM_PLATFORMS[platform]) continue
+    if (region && !['cn', 'hk', 'us'].includes(region)) continue
+    const animation = parseSpecialAssetUrl(row?.animation)
+    const animationFallback = parseSpecialAssetUrl(row?.animationFallback)
+    if (!animation && !animationFallback) continue
+    const key = `${platform ? `streaming|${platform}` : `cinema|${region}`}|${date}|${normAnyTitle(title)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    rules.push({
+      title,
+      date,
+      ...(platform ? { platform } : { region }),
+      animation,
+      animationFallback,
+    })
+  }
+  return rules
+}
+
+function loadBundledAnimationRules() {
+  try {
+    return parseAnimationRules(
+      JSON.parse(readFileSync(new URL('./data/animations.json', import.meta.url), 'utf8')),
+    )
+  } catch {
+    return []
+  }
+}
+
+let animationRules = loadBundledAnimationRules()
+let animationRulesFetchedAt = 0
+let animationRulesLastAttempt = 0
+let animationRulesInflight = null
+
+async function getAnimationRules(force = false) {
+  const now = Date.now()
+  if (!force && animationRulesFetchedAt && now - animationRulesFetchedAt < ANIMATION_RULES_TTL) {
+    return animationRules
+  }
+  if (!force && animationRulesLastAttempt && now - animationRulesLastAttempt < ANIMATION_RULES_RETRY) {
+    return animationRules
+  }
+  if (animationRulesInflight) return animationRulesInflight
+
+  animationRulesLastAttempt = now
+  animationRulesInflight = (async () => {
+    const attempts = ANIMATION_RULES_URLS.map(async (base) => {
+      const url = force
+        ? `${base}${base.includes('?') ? '&' : '?'}_=${now}`
+        : base
+      const data = await fetchJson(
+        url,
+        {
+          'User-Agent': UA,
+          Accept: 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+        3000,
+      )
+      animationRules = parseAnimationRules(data)
+      animationRulesFetchedAt = Date.now()
+      return animationRules
+    })
+    try {
+      return await Promise.any(attempts)
+    } catch {
+      // Keep the last good/bundled rules when both remote sources fail.
+      return animationRules
+    }
+  })()
+
+  try {
+    return await animationRulesInflight
+  } finally {
+    animationRulesInflight = null
+  }
+}
+
+function applyAnimationRules(result, context, rules) {
+  if (!result || !Array.isArray(result.items) || result.items.length === 0 || rules.length === 0) {
+    return result
+  }
+  const byTitle = new Map()
+  for (const rule of rules) {
+    if (rule.date !== context.date) continue
+    if (context.mode === 'streaming') {
+      if (rule.platform !== context.platform) continue
+    } else if (!rule.region || rule.region !== context.region) {
+      continue
+    }
+    const key = normAnyTitle(rule.title)
+    if (key && !byTitle.has(key)) byTitle.set(key, rule)
+  }
+  if (byTitle.size === 0) return result
+  return {
+    ...result,
+    items: result.items.map((item) => {
+      const rule =
+        byTitle.get(normAnyTitle(item.title)) || byTitle.get(normAnyTitle(item.originalTitle))
+      if (!rule) return item
+      return {
+        ...item,
+        animate: true,
+        animation: rule.animation || undefined,
+        animationFallback: rule.animationFallback || undefined,
+      }
+    }),
   }
 }
 
@@ -1684,9 +1806,6 @@ async function resolveSpecialItem(entry) {
     isEvent: false,
     isSeries: found?.objectType === 'SHOW',
     tag: entry.tag || undefined,
-    animate: Boolean(entry.animate),
-    animation: entry.animation || undefined,
-    animationFallback: entry.animationFallback || undefined,
     imdbId: found?.externalIds?.imdbId || undefined,
     source: 'special',
     partial,
@@ -1839,9 +1958,10 @@ async function fetchStreaming(platform, date, force = false) {
   if (running) return running
 
   const task = (async () => {
-    const [byDate, allSpecials] = await Promise.all([
+    const [byDate, allSpecials, allAnimationRules] = await Promise.all([
       getJustwatchNew(normalPlatform, force),
       getSpecials(force),
+      getAnimationRules(force),
     ])
     const movies = byDate.get(date) ?? []
     const specialEntries = allSpecials.filter(
@@ -1893,6 +2013,11 @@ async function fetchStreaming(platform, date, force = false) {
     await mapLimit(combined, 3, async (item) => {
       await attachLinks(item)
     })
+    const animated = applyAnimationRules(
+      { items: combined },
+      { mode: 'streaming', platform: normalPlatform, date },
+      allAnimationRules,
+    ).items
 
     return {
       kind: 'streaming',
@@ -1900,7 +2025,7 @@ async function fetchStreaming(platform, date, force = false) {
       platformLabel,
       date,
       today,
-      items: dedupe(combined),
+      items: dedupe(animated),
       source: 'justwatch',
       fetchedAt: new Date().toISOString(),
       degraded: false,
@@ -1954,7 +2079,18 @@ async function emptyHistoryRegions(selected, date, force = false) {
 async function query(region, date, force = false) {
   const normalized = String(region ?? 'cn').toLowerCase()
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(date ?? '')) ? String(date) : null
-  const result = await fetchRegion(normalized, day, force)
+  const [initialResult, rules] = await Promise.all([
+    fetchRegion(normalized, day, force),
+    getAnimationRules(force),
+  ])
+  let result = initialResult
+  if (result.items.length > 0) {
+    result = applyAnimationRules(
+      result,
+      { mode: 'cinema', region: normalized, date: result.date },
+      rules,
+    )
+  }
 
   if (result.items.length === 0) {
     const films = (HISTORY_BY_DAY.get(String(result.date).slice(5)) ?? []).filter(

@@ -532,7 +532,6 @@ window.__ModuleLoader__.load({
           : { loading: true, data: null, error: null }
       })
       const abortRef = React.useRef(null)
-      const lastManualRef = React.useRef(0)
       const rootRef = React.useRef(null)
       const animationSeq = React.useRef(0)
       const [overlay, setOverlay] = React.useState(null)
@@ -639,10 +638,12 @@ window.__ModuleLoader__.load({
       }, [mode, region, platform, date, load])
 
       const refresh = () => {
-        const now = Date.now()
-        if (now - lastManualRef.current < 30000) return
-        lastManualRef.current = now
         load(mode, region, platform, date, true)
+      }
+
+      const pickDate = (nextDate) => {
+        if (state.loading && nextDate === shownDate) return
+        setDate(nextDate)
       }
 
       const current =
@@ -659,7 +660,9 @@ window.__ModuleLoader__.load({
       }, [data])
       const count = data && Array.isArray(data.items) ? data.items.length : 0
       const today = (data && data.today) || LOCAL_TODAY
-      const shownDate = (data && data.date) || date || today
+      // The clicked date is selected immediately; do not wait for the old
+      // day's request state to finish before moving the highlight.
+      const shownDate = date || today
       const isOtherDay = Boolean(data) && shownDate !== today
 
       const header = h(
@@ -845,7 +848,7 @@ window.__ModuleLoader__.load({
         header,
         modeTabs,
         filterTabs,
-        h(Calendar, { today, selected: shownDate, onPick: setDate }),
+        h(Calendar, { today, selected: shownDate, onPick: pickDate }),
         content,
         data && !state.error
           ? h(
