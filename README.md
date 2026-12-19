@@ -10,11 +10,8 @@ Source and issues: <https://github.com/programmerLikeDirector/dsh-film-premieres
 
 - Theatrical premieres for mainland China, Hong Kong and North America, with poster, title, director, lead cast, runtime, formats, and labels for previews, re-releases and special screenings.
 - Streaming premieres for Netflix, HBO Max, Disney+ and Apple TV+ (US catalogue).
-- A small curated list of special streaming titles (for example TV premieres), with their own date and platform.
-- On theatrical dates with no new releases, an "On this day" card picks a film from Douban Top250 or Douban High Score that was first released on that month and day in an earlier year.
 - A fixed ±7-day date strip centered on the region's today, plus a "Back to today" action.
 - Click a poster to flip the card and reveal Douban and IMDb links; click the arrow or a blank area on the back to flip back.
-- A `today_premieres` agent tool that returns the same listings.
 
 ## Requirements
 
@@ -57,7 +54,7 @@ Douban and IMDb names and marks belong to their respective owners and are used o
 
 ## 中文说明
 
-在 DSH 侧边栏添加「今日首映」：展示中国大陆、中国香港、北美的当日院线首映，以及 Netflix、HBO Max、Disney+、Apple TV+（美国区目录）当日新上线电影。卡片含海报、片名、导演、主演、片长、制式，以及点映、重映和特别放映标识；点击海报翻面显示豆瓣与 IMDb 链接。院线地区当天没有新片时，会显示「历史上的今天」：从豆瓣 Top250 或豆瓣高分中选一部全球首次上映日期为同月同日的经典影片。还可以在仓库的 `data/specials.json` 中手动添加流媒体特别作品，只需片名、日期和平台。面板还提供 `today_premieres` 智能体工具。
+在 DSH 侧边栏添加「今日首映」：展示中国大陆、中国香港、北美的当日院线首映，以及 Netflix、HBO Max、Disney+、Apple TV+（美国区目录）当日新上线电影。卡片含海报、片名、导演、主演、片长、制式，以及点映、重映和特别放映标识；点击海报翻面显示豆瓣与 IMDb 链接。
 
 - 安装：`dsh plugin --profile web add dsh-film-premieres`；需要 DSH `0.2.0` 及以上、`0.4.0` 之前。
 - 数据来自猫眼、豆瓣、百老汇院线、Box Office Mojo、The Numbers、Letterboxd、IMDb、JustWatch 及其图片域名，以及仓库中的流媒体特别名单；请求只发送片名、日期、地区/平台等查询参数，不使用凭据、无遥测、不写入磁盘。与这些服务无关联。
