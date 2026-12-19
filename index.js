@@ -7,6 +7,9 @@
  * - us: Box Office Mojo calendar + The Numbers for director
  */
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const nodeRequire = createRequire(import.meta.url)
 
 export const name = 'film-premieres'
 export const inject = ['tools', 'webServer']
@@ -1427,9 +1430,258 @@ async function fetchUs(date, force = false) {
 
 const STREAM_PLATFORMS = {
   netflix: 'Netflix',
-  max: 'HBO Max',
+  'hbo-max': 'HBO Max',
   'disney-plus': 'Disney+',
   'apple-tv-plus': 'Apple TV+',
+}
+
+function normalizeStreamPlatform(value) {
+  const platform = String(value ?? '').toLowerCase()
+  return platform === 'max' ? 'hbo-max' : platform
+}
+
+const SPECIALS_URLS = [
+  'https://raw.githubusercontent.com/programmerLikeDirector/dsh-film-premieres/main/data/specials.json',
+  'https://cdn.jsdelivr.net/gh/programmerLikeDirector/dsh-film-premieres@main/data/specials.json',
+]
+const SPECIALS_TTL = 24 * 60 * 60_000
+const SPECIALS_RETRY = 10 * 60_000
+const SPECIALS_META_TTL = 10 * 24 * 60 * 60_000
+const SPECIALS_NEGATIVE_TTL = 30 * 60_000
+const { SimpleJustWatch } = nodeRequire('simple-justwatch-js')
+const specialJustwatch = new SimpleJustWatch()
+
+function parseSpecialItems(payload) {
+  const rows = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.items)
+      ? payload.items
+      : []
+  const items = []
+  const seen = new Set()
+  for (const row of rows) {
+    const title = String(row?.title ?? '').trim()
+    const date = String(row?.date ?? '').trim()
+    const platform = normalizeStreamPlatform(row?.platform)
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !STREAM_PLATFORMS[platform]) continue
+    const key = `${platform}|${date}|${normAnyTitle(title)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    items.push({ title, date, platform })
+  }
+  return items
+}
+
+function loadBundledSpecials() {
+  try {
+    return parseSpecialItems(
+      JSON.parse(readFileSync(new URL('./data/specials.json', import.meta.url), 'utf8')),
+    )
+  } catch {
+    return []
+  }
+}
+
+let specialItems = loadBundledSpecials()
+let specialsFetchedAt = 0
+let specialsLastAttempt = 0
+let specialsInflight = null
+
+async function getSpecials(force = false) {
+  const now = Date.now()
+  if (!force && specialsFetchedAt && now - specialsFetchedAt < SPECIALS_TTL) return specialItems
+  if (!force && specialsLastAttempt && now - specialsLastAttempt < SPECIALS_RETRY) return specialItems
+  if (specialsInflight) return specialsInflight
+
+  specialsLastAttempt = now
+  specialsInflight = (async () => {
+    for (const base of SPECIALS_URLS) {
+      try {
+        const url = force
+          ? `${base}${base.includes('?') ? '&' : '?'}_=${now}`
+          : base
+        const data = await fetchJson(
+          url,
+          {
+            'User-Agent': UA,
+            Accept: 'application/json',
+            'Cache-Control': 'no-cache',
+          },
+          8000,
+        )
+        specialItems = parseSpecialItems(data)
+        specialsFetchedAt = Date.now()
+        return specialItems
+      } catch {
+        // Try the next remote source, then keep the last good/bundled list.
+      }
+    }
+    return specialItems
+  })()
+
+  try {
+    return await specialsInflight
+  } finally {
+    specialsInflight = null
+  }
+}
+
+async function searchSpecialJustwatch(entry) {
+  const key = `special:jw:${entry.date}:${normAnyTitle(entry.title)}`
+  const cached = cacheGetMeta(key, SPECIALS_META_TTL, SPECIALS_NEGATIVE_TTL)
+  if (cached !== undefined) return cached
+
+  let found = null
+  let failures = 0
+  const languages = /[\u3400-\u9fff]/.test(entry.title) ? ['zh', 'en'] : ['en', 'zh']
+  for (const language of languages) {
+    for (const objectTypes of [['SHOW'], ['MOVIE']]) {
+      try {
+        const result = await specialJustwatch.search(entry.title, {
+          country: 'US',
+          language,
+          count: 20,
+          objectTypes,
+        })
+        const nodes = (result.edges ?? [])
+          .map((edge) => edge.node)
+          .filter((node) => String(node?.originalReleaseDate ?? '') === entry.date)
+        found =
+          nodes.find((node) => normAnyTitle(node.title) === normAnyTitle(entry.title)) ??
+          nodes[0] ??
+          null
+        if (found) break
+      } catch {
+        failures += 1
+      }
+    }
+    if (found) break
+  }
+
+  if (found || failures === 0) cacheSet(key, found)
+  return found
+}
+
+async function getSpecialJustwatchPage(fullPath) {
+  if (!/^\/us\/(?:movie|tv-show)\//.test(String(fullPath ?? ''))) return null
+  const key = `jw:special-page:${fullPath}`
+  const cached = cacheGetMeta(key, META_TTL, NEG_TTL)
+  if (cached !== undefined) return cached
+  const running = inflight.get(key)
+  if (running) return running
+
+  const task = (async () => {
+    try {
+      const html = await fetchText(
+        `https://www.justwatch.com${fullPath}`,
+        { ...BROWSER_HEADERS, 'Accept-Language': 'en-US,en;q=0.9' },
+        18000,
+      )
+      for (const match of html.matchAll(
+        /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
+      )) {
+        let parsed
+        try {
+          parsed = JSON.parse(match[1])
+        } catch {
+          continue
+        }
+        const graph = Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [parsed]
+        const node = graph.find((entry) =>
+          ['Movie', 'TVSeries', 'TVMiniSeries'].includes(entry?.['@type']),
+        )
+        if (!node) continue
+        return {
+          title: String(node.name ?? '').trim(),
+          year: Number(String(node.dateCreated ?? '').slice(0, 4)) || null,
+          director: justwatchPersonNames(node.director, 3).join(', '),
+          cast: justwatchPersonNames(node.actor, 3),
+          runtimeMinutes: parseIsoDuration(node.duration),
+        }
+      }
+      return null
+    } catch {
+      return null
+    }
+  })()
+
+  inflight.set(key, task)
+  try {
+    const value = await task
+    cacheSet(key, value)
+    return value
+  } finally {
+    inflight.delete(key)
+  }
+}
+
+async function resolveSpecialItem(entry) {
+  const found = await searchSpecialJustwatch(entry)
+  const page = found?.fullPath ? await getSpecialJustwatchPage(found.fullPath) : null
+  const missing = {
+    director: !page?.director,
+    cast: !page?.cast?.length,
+    runtime: !(page?.runtimeMinutes ?? found?.runtime),
+    poster: !(found?.posterFullUrl || found?.posterUrl),
+  }
+  const douban = Object.values(missing).some(Boolean)
+    ? await doubanEnrich(entry.title).catch(() => null)
+    : null
+  const posterUrl =
+    found?.posterFullUrl ||
+    (found?.posterUrl ? `https://images.justwatch.com${found.posterUrl}` : '') ||
+    douban?.posterUrl ||
+    ''
+  const director = page?.director || douban?.director || ''
+  const cast = page?.cast?.length ? page.cast : (douban?.cast ?? [])
+  const runtimeMinutes =
+    page?.runtimeMinutes ?? found?.runtime ?? douban?.runtimeMinutes ?? null
+  const partial = []
+  if (!director) partial.push('director')
+  if (cast.length === 0) partial.push('cast')
+  if (!runtimeMinutes) partial.push('runtime')
+  if (!posterUrl) partial.push('poster')
+  return {
+    id: `special:${entry.platform}:${entry.date}:${normAnyTitle(entry.title)}`,
+    region: 'us',
+    platform: entry.platform,
+    title: entry.title,
+    originalTitle: found?.title || entry.title,
+    posterUrl,
+    director,
+    cast,
+    runtimeMinutes,
+    filmYear: found?.originalReleaseYear || Number(String(entry.date).slice(0, 4)) || null,
+    formats: [],
+    formatsConfirmed: false,
+    releaseDate: entry.date,
+    isPreview: false,
+    isReRelease: false,
+    isEvent: false,
+    imdbId: found?.externalIds?.imdbId || undefined,
+    source: 'special',
+    partial,
+  }
+}
+
+function mergeStreamingSpecials(items, specials) {
+  if (specials.length === 0) return items
+  const specialKeys = new Set()
+  for (const item of specials) {
+    for (const title of [item.title, item.originalTitle]) {
+      const normalized = normAnyTitle(title)
+      if (!normalized) continue
+      specialKeys.add(item.filmYear ? `${normalized}|${item.filmYear}` : normalized)
+    }
+  }
+  const base = items.filter((item) => {
+    return ![item.title, item.originalTitle].some((title) => {
+      const normalized = normAnyTitle(title)
+      if (!normalized) return false
+      return specialKeys.has(item.filmYear ? `${normalized}|${item.filmYear}` : normalized)
+    })
+  })
+  return dedupe([...base, ...specials])
 }
 
 function parseJustwatchNewPage(html) {
@@ -1547,18 +1799,25 @@ async function getJustwatchMovie(slug) {
 }
 
 async function fetchStreaming(platform, date, force = false) {
-  const platformLabel = STREAM_PLATFORMS[platform]
+  const normalPlatform = normalizeStreamPlatform(platform)
+  const platformLabel = STREAM_PLATFORMS[normalPlatform]
   if (!platformLabel) throw new Error(`unsupported platform: ${platform}`)
   const today = todayInTz(US_TZ)
-  const key = `stream:${platform}:${date}`
+  const key = `stream:${normalPlatform}:${date}`
   const cached = force ? undefined : cacheGet(key, STREAM_TTL)
   if (cached !== undefined) return cached
   const running = inflight.get(key)
   if (running) return running
 
   const task = (async () => {
-    const byDate = await getJustwatchNew(platform, force)
+    const [byDate, allSpecials] = await Promise.all([
+      getJustwatchNew(normalPlatform, force),
+      getSpecials(force),
+    ])
     const movies = byDate.get(date) ?? []
+    const specialEntries = allSpecials.filter(
+      (item) => item.platform === normalPlatform && item.date === date,
+    )
     const items = await mapLimit(movies, 3, async (movie) => {
       const detail = await getJustwatchMovie(movie.slug)
       const director = detail?.director ?? ''
@@ -1570,9 +1829,9 @@ async function fetchStreaming(platform, date, force = false) {
       if (!runtimeMinutes) partial.push('runtime')
       if (!movie.posterUrl) partial.push('poster')
       return {
-        id: `${platform}:${movie.slug}`,
+        id: `${normalPlatform}:${movie.slug}`,
         region: 'us',
-        platform,
+        platform: normalPlatform,
         title: detail?.title || movie.title,
         originalTitle: movie.title,
         posterUrl: movie.posterUrl,
@@ -1591,26 +1850,39 @@ async function fetchStreaming(platform, date, force = false) {
       }
     })
 
-    await mapLimit(items, 3, async (item) => {
+    const specialItems = (
+      await mapLimit(specialEntries, 2, async (entry) => {
+        try {
+          return await resolveSpecialItem(entry)
+        } catch {
+          return null
+        }
+      })
+    ).filter(Boolean)
+    const combined = mergeStreamingSpecials(items, specialItems)
+
+    await mapLimit(combined, 3, async (item) => {
       await attachLinks(item)
     })
 
     return {
       kind: 'streaming',
-      platform,
+      platform: normalPlatform,
       platformLabel,
       date,
       today,
-      items: dedupe(items),
+      items: dedupe(combined),
       source: 'justwatch',
       fetchedAt: new Date().toISOString(),
       degraded: false,
       note:
-        date > today
-          ? 'JustWatch 只记录已发生的上线，未来日期暂无数据。'
-          : date === today && items.length === 0
-            ? 'JustWatch 当日上新记录可能稍晚更新；可先查看前一日。'
-            : undefined,
+        specialItems.length > 0
+          ? undefined
+          : date > today
+            ? 'JustWatch 只记录已发生的上线，未来日期暂无数据。'
+            : date === today && items.length === 0
+              ? 'JustWatch 当日上新记录可能稍晚更新；可先查看前一日。'
+              : undefined,
     }
   })()
 
@@ -1977,7 +2249,7 @@ export function apply(ctx) {
   ctx.tools.register({
     name: 'today_premieres',
     description:
-      'List films premiering today: theatrical releases by region (cn mainland China, hk Hong Kong, us North America), or films newly added to a US streaming platform (netflix, max, disney-plus, apple-tv-plus). Returns poster, director, lead cast and runtime. When a theatrical region has no releases, may include one Douban Top250 or Douban High Score film first released on the same month and day in an earlier year.',
+      'List films premiering today: theatrical releases by region (cn mainland China, hk Hong Kong, us North America), or films newly added to a US streaming platform (netflix, hbo-max, disney-plus, apple-tv-plus). Returns poster, director, lead cast and runtime. When a theatrical region has no releases, may include one Douban Top250 or Douban High Score film first released on the same month and day in an earlier year.',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -1989,7 +2261,7 @@ export function apply(ctx) {
         },
         platform: {
           type: 'string',
-          enum: ['netflix', 'max', 'disney-plus', 'apple-tv-plus'],
+          enum: ['netflix', 'hbo-max', 'disney-plus', 'apple-tv-plus'],
           description: 'Streaming platform (US catalogue); when set, lists films newly added to it.',
         },
         date: {

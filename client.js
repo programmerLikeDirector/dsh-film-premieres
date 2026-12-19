@@ -27,7 +27,7 @@ window.__ModuleLoader__.load({
 
     const PLATFORMS = [
       { id: 'netflix', label: 'Netflix', ready: true },
-      { id: 'max', label: 'HBO Max', ready: true },
+      { id: 'hbo-max', label: 'HBO Max', ready: true },
       { id: 'disney-plus', label: 'Disney+', ready: true },
       { id: 'apple-tv-plus', label: 'Apple TV+', ready: true },
     ]
