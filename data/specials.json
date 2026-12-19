@@ -4,10 +4,10 @@
       "title": "Harry Potter and the Philosopher's Stone",
       "date": "2026-12-25",
       "platform": "hbo-max",
-      "tag": "又要开学了",
+      "tag": "",
       "animate": true,
-      "animation": "data/animations/harry-potter-duel-light.webm",
-      "animationFallback": "data/animations/harry-potter-duel-light-fallback.png"
+      "animation": "animations/harry-potter-duel-light.webm",
+      "animationFallback": "animations/harry-potter-duel-light-fallback.png"
     }
   ]
 }
