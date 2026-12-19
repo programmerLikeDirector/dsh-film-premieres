@@ -27,7 +27,9 @@ window.__ModuleLoader__.load({
 
     const PLATFORMS = [
       { id: 'netflix', label: 'Netflix', ready: true },
-      { id: 'hbo-max', label: 'HBO Max', ready: true },
+      // The legacy request id also works with a Host that has not reloaded
+      // the new hbo-max mapping yet; the Host normalizes it to hbo-max.
+      { id: 'max', label: 'HBO Max', ready: true },
       { id: 'disney-plus', label: 'Disney+', ready: true },
       { id: 'apple-tv-plus', label: 'Apple TV+', ready: true },
     ]

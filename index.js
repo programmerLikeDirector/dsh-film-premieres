@@ -2261,8 +2261,9 @@ export function apply(ctx) {
         },
         platform: {
           type: 'string',
-          enum: ['netflix', 'hbo-max', 'disney-plus', 'apple-tv-plus'],
-          description: 'Streaming platform (US catalogue); when set, lists films newly added to it.',
+          enum: ['netflix', 'hbo-max', 'disney-plus', 'apple-tv-plus', 'max'],
+          description:
+            'Streaming platform (US catalogue); use hbo-max (the legacy alias max is also accepted).',
         },
         date: {
           type: 'string',
