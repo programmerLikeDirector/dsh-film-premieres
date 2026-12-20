@@ -1566,6 +1566,7 @@ function parseAnimationRules(payload) {
     if (region && !['cn', 'hk', 'us'].includes(region)) continue
     const animation = parseSpecialAssetUrl(row?.animation)
     const animationFallback = parseSpecialAssetUrl(row?.animationFallback)
+    const duration = Number(row?.duration)
     if (!animation && !animationFallback) continue
     const key = `${platform ? `streaming|${platform}` : `cinema|${region}`}|${date}|${normAnyTitle(title)}`
     if (seen.has(key)) continue
@@ -1576,6 +1577,7 @@ function parseAnimationRules(payload) {
       ...(platform ? { platform } : { region }),
       animation,
       animationFallback,
+      ...(Number.isFinite(duration) && duration > 0 ? { duration } : {}),
     })
   }
   return rules
@@ -1666,6 +1668,7 @@ function applyAnimationRules(result, context, rules) {
         animate: true,
         animation: rule.animation || undefined,
         animationFallback: rule.animationFallback || undefined,
+        animationDurationMs: rule.duration ? Math.round(rule.duration * 1000) : undefined,
       }
     }),
   }

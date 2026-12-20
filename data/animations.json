@@ -5,6 +5,7 @@
       "date": "2026-12-25",
       "platform": "hbo-max",
       "animation": "animations/welcome-back-hogwarts-owl-letter.webm",
+      "duration": 6,
       "animate": true,
       "animationFallback": "animations/welcome-back-hogwarts-owl-letter-fallback.png"
     }

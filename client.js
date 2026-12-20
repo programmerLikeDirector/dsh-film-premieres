@@ -110,6 +110,7 @@ window.__ModuleLoader__.load({
     const t = (key) => dict[key] ?? ZH[key] ?? key
 
     const ANIMATION_CACHE_NAME = 'dsh-film-premieres-anim-v1'
+    const LEGACY_ANIMATION_DURATION_MS = 5200
     const animationAssetCache = new Map()
 
     const isSafariBrowser = () => {
@@ -545,6 +546,11 @@ window.__ModuleLoader__.load({
         const fallback = item.animationFallback || ''
         const useFallback = isSafariBrowser() && Boolean(fallback)
         const originalSrc = useFallback ? fallback : item.animation || fallback
+        const configuredDuration = Number(item.animationDurationMs)
+        const durationMs =
+          Number.isFinite(configuredDuration) && configuredDuration > 0
+            ? configuredDuration
+            : LEGACY_ANIMATION_DURATION_MS
         if (!originalSrc) return
         const requestKey = ++animationSeq.current
         let src = originalSrc
@@ -559,6 +565,7 @@ window.__ModuleLoader__.load({
           src,
           fallback,
           kind: useFallback ? 'image' : 'video',
+          durationMs,
           left: box.left,
           top: box.top,
           width: box.width,
@@ -571,9 +578,10 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (!overlay) return
         const key = overlay.key
+        const safetyMs = Math.max(15000, (overlay.durationMs || LEGACY_ANIMATION_DURATION_MS) + 8000)
         const timer = window.setTimeout(() => {
           setOverlay((current) => (current && current.key === key ? null : current))
-        }, 15000)
+        }, safetyMs)
         const onResize = () => {
           const root = rootRef.current
           if (!root) return
@@ -808,7 +816,7 @@ window.__ModuleLoader__.load({
                     const key = overlay.key
                     window.setTimeout(() => {
                       setOverlay((current) => (current && current.key === key ? null : current))
-                    }, 6200)
+                    }, (overlay.durationMs || LEGACY_ANIMATION_DURATION_MS) + 200)
                   },
                   onError: () =>
                     setOverlay((current) => (current && current.key === overlay.key ? null : current)),
