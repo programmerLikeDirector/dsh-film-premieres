@@ -1518,9 +1518,10 @@ async function getSpecials(force = false) {
   specialsInflight = (async () => {
     for (const base of SPECIALS_URLS) {
       try {
-        const url = force
-          ? `${base}${base.includes('?') ? '&' : '?'}_=${now}`
-          : base
+        // Always bypass GitHub's short-lived shared HTTP cache for this small
+        // config; otherwise a freshly pushed duration can lag behind the
+        // in-process 24-hour TTL and be cached without the new field.
+        const url = `${base}${base.includes('?') ? '&' : '?'}_=${now}`
         const data = await fetchJson(
           url,
           {
