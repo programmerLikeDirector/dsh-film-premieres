@@ -1608,29 +1608,28 @@ async function getAnimationRules(force = false) {
 
   animationRulesLastAttempt = now
   animationRulesInflight = (async () => {
-    const attempts = ANIMATION_RULES_URLS.map(async (base) => {
-      const url = force
-        ? `${base}${base.includes('?') ? '&' : '?'}_=${now}`
-        : base
-      const data = await fetchJson(
-        url,
-        {
-          'User-Agent': UA,
-          Accept: 'application/json',
-          'Cache-Control': 'no-cache',
-        },
-        3000,
-      )
-      animationRules = parseAnimationRules(data)
-      animationRulesFetchedAt = Date.now()
-      return animationRules
-    })
-    try {
-      return await Promise.any(attempts)
-    } catch {
-      // Keep the last good/bundled rules when both remote sources fail.
-      return animationRules
+    for (const base of ANIMATION_RULES_URLS) {
+      try {
+        const url = force
+          ? `${base}${base.includes('?') ? '&' : '?'}_=${now}`
+          : base
+        const data = await fetchJson(
+          url,
+          {
+            'User-Agent': UA,
+            Accept: 'application/json',
+            'Cache-Control': 'no-cache',
+          },
+          3000,
+        )
+        animationRules = parseAnimationRules(data)
+        animationRulesFetchedAt = Date.now()
+        return animationRules
+      } catch {
+        // Try the next remote source, then keep the last good/bundled rules.
+      }
     }
+    return animationRules
   })()
 
   try {

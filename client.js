@@ -808,7 +808,7 @@ window.__ModuleLoader__.load({
                     const key = overlay.key
                     window.setTimeout(() => {
                       setOverlay((current) => (current && current.key === key ? null : current))
-                    }, 5200)
+                    }, 6200)
                   },
                   onError: () =>
                     setOverlay((current) => (current && current.key === overlay.key ? null : current)),

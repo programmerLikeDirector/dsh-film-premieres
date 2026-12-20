@@ -4,9 +4,9 @@
       "title": "Harry Potter and the Philosopher's Stone",
       "date": "2026-12-25",
       "platform": "hbo-max",
-      "animation": "animations/harry-potter-duel-light.webm",
+      "animation": "animations/welcome-back-hogwarts-owl-letter.webm",
       "animate": true,
-      "animationFallback": "animations/harry-potter-duel-light-fallback.png"
+      "animationFallback": "animations/welcome-back-hogwarts-owl-letter-fallback.png"
     }
   ]
 }
