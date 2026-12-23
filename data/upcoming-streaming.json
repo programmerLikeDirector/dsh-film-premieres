@@ -1,0 +1,580 @@
+{
+  "items": [
+    {
+      "title": "The Wonderful World of Disney: Holiday Spectacular",
+      "date": "2026-12-01",
+      "platform": "disney-plus",
+      "justwatchId": "tm1565259"
+    },
+    {
+      "title": "A Star Is Born",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm489"
+    },
+    {
+      "title": "A Star Is Born",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm1390"
+    },
+    {
+      "title": "A Star Is Born",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm266686"
+    },
+    {
+      "title": "Bad Times at the El Royale",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm311839"
+    },
+    {
+      "title": "BlacKkKlansman",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm359260"
+    },
+    {
+      "title": "Broadway Melody of 1940",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm76259"
+    },
+    {
+      "title": "Caged",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm66094"
+    },
+    {
+      "title": "Creed",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm211204"
+    },
+    {
+      "title": "Creed II",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm353731"
+    },
+    {
+      "title": "Creed III",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm1025809"
+    },
+    {
+      "title": "Dancing Lady",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm137159"
+    },
+    {
+      "title": "Dinner at Eight",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm143604"
+    },
+    {
+      "title": "Dirty Harry",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm14873"
+    },
+    {
+      "title": "Dr. Jekyll and Mr. Hyde",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm87959"
+    },
+    {
+      "title": "Free Willy",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm189433"
+    },
+    {
+      "title": "Friendly Persuasion",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm95119"
+    },
+    {
+      "title": "George Washington Slept Here",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm79290"
+    },
+    {
+      "title": "Horrible Bosses",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm170754"
+    },
+    {
+      "title": "Mamma Mia! Here We Go Again",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm322760"
+    },
+    {
+      "title": "Mars Attacks!",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm110012"
+    },
+    {
+      "title": "Matilda",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm109144"
+    },
+    {
+      "title": "Meet the Fockers",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm91957"
+    },
+    {
+      "title": "Meet the Parents",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm18856"
+    },
+    {
+      "title": "Mrs. Doubtfire",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm189828"
+    },
+    {
+      "title": "My Girl",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm6859"
+    },
+    {
+      "title": "Night Nurse",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm55342"
+    },
+    {
+      "title": "Paddington",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm140389"
+    },
+    {
+      "title": "Percy Jackson: Sea of Monsters",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm179573"
+    },
+    {
+      "title": "Prisoners",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm166586"
+    },
+    {
+      "title": "Rocky",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm82169"
+    },
+    {
+      "title": "Rocky Balboa",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm36060"
+    },
+    {
+      "title": "Rocky II",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm69975"
+    },
+    {
+      "title": "Rocky III",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm48779"
+    },
+    {
+      "title": "Rocky IV",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm131198"
+    },
+    {
+      "title": "Rocky V",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm155460"
+    },
+    {
+      "title": "Scream 2",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm192490"
+    },
+    {
+      "title": "Scream 3",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm24706"
+    },
+    {
+      "title": "Scream 4",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm160290"
+    },
+    {
+      "title": "Seized",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm1932827"
+    },
+    {
+      "title": "The Band Wagon",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm101535"
+    },
+    {
+      "title": "The Golden Compass",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm81030"
+    },
+    {
+      "title": "The Goonies",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm120970"
+    },
+    {
+      "title": "The Iron Giant",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm46715"
+    },
+    {
+      "title": "The Long, Long Trailer",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm17785"
+    },
+    {
+      "title": "The NeverEnding Story",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm170315"
+    },
+    {
+      "title": "The Sisterhood of the Traveling Pants",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm175578"
+    },
+    {
+      "title": "Unfriended: Dark Web",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm372692"
+    },
+    {
+      "title": "Ziegfeld Follies",
+      "date": "2026-12-01",
+      "platform": "hbo-max",
+      "justwatchId": "tm15665"
+    },
+    {
+      "title": "A Knight's Tale",
+      "date": "2026-12-01",
+      "platform": "netflix",
+      "justwatchId": "tm35112"
+    },
+    {
+      "title": "an open field",
+      "date": "2026-12-01",
+      "platform": "netflix",
+      "justwatchId": "tm1905350"
+    },
+    {
+      "title": "CMA Country Christmas",
+      "date": "2026-12-02",
+      "platform": "disney-plus",
+      "justwatchId": "tm3053629"
+    },
+    {
+      "title": "In a Holidaze",
+      "date": "2026-12-02",
+      "platform": "netflix",
+      "justwatchId": "tm2973172"
+    },
+    {
+      "title": "Marcos: Another World Is Possible",
+      "date": "2026-12-02",
+      "platform": "netflix",
+      "justwatchId": "tm3040140"
+    },
+    {
+      "title": "Shrek",
+      "date": "2026-12-02",
+      "platform": "netflix",
+      "justwatchId": "tm50314"
+    },
+    {
+      "title": "Shrek 2",
+      "date": "2026-12-02",
+      "platform": "netflix",
+      "justwatchId": "tm89680"
+    },
+    {
+      "title": "Shrek Forever After",
+      "date": "2026-12-02",
+      "platform": "netflix",
+      "justwatchId": "tm109137"
+    },
+    {
+      "title": "Shrek the Third",
+      "date": "2026-12-02",
+      "platform": "netflix",
+      "justwatchId": "tm84301"
+    },
+    {
+      "title": "Gianmarco Soresi: God Forbid",
+      "date": "2026-12-03",
+      "platform": "netflix",
+      "justwatchId": "tm3035768"
+    },
+    {
+      "title": "Jão: Tales from the Void",
+      "date": "2026-12-03",
+      "platform": "netflix",
+      "justwatchId": "tm3006926"
+    },
+    {
+      "title": "My Crazy Feminist Girlfriend",
+      "date": "2026-12-03",
+      "platform": "netflix",
+      "justwatchId": "tm3012734"
+    },
+    {
+      "title": "Secrets",
+      "date": "2026-12-03",
+      "platform": "netflix",
+      "justwatchId": "tm3024594"
+    },
+    {
+      "title": "Diary of a Wimpy Kid Christmas: The Getaway",
+      "date": "2026-12-04",
+      "platform": "disney-plus",
+      "justwatchId": "tm1668040"
+    },
+    {
+      "title": "I Want Your Sex",
+      "date": "2026-12-04",
+      "platform": "hbo-max",
+      "justwatchId": "tm1928556"
+    },
+    {
+      "title": "My Brother's Killer",
+      "date": "2026-12-04",
+      "platform": "hbo-max",
+      "justwatchId": "tm1947929"
+    },
+    {
+      "title": "14TH",
+      "date": "2026-12-04",
+      "platform": "netflix",
+      "justwatchId": "tm2936629"
+    },
+    {
+      "title": "The Bend in the River",
+      "date": "2026-12-04",
+      "platform": "netflix",
+      "justwatchId": "tm1679865"
+    },
+    {
+      "title": "Who Killed the Banker’s Widow?",
+      "date": "2026-12-04",
+      "platform": "netflix",
+      "justwatchId": "tm3038680"
+    },
+    {
+      "title": "Dr. Seuss' The Grinch",
+      "date": "2026-12-05",
+      "platform": "netflix",
+      "justwatchId": "tm231788"
+    },
+    {
+      "title": "Tapping into Christmas",
+      "date": "2026-12-06",
+      "platform": "hbo-max",
+      "justwatchId": "tm3017478"
+    },
+    {
+      "title": "Batman: Knightfall - Part 1: Knightfall",
+      "date": "2026-12-07",
+      "platform": "hbo-max",
+      "justwatchId": "tm1899899"
+    },
+    {
+      "title": "The Baddest Speechwriter of All",
+      "date": "2026-12-08",
+      "platform": "netflix",
+      "justwatchId": "tm1953915"
+    },
+    {
+      "title": "2026 Rock & Roll Hall of Fame Induction Ceremony",
+      "date": "2026-12-09",
+      "platform": "disney-plus",
+      "justwatchId": "tm3058636"
+    },
+    {
+      "title": "The Game Awards 2026",
+      "date": "2026-12-10",
+      "platform": "disney-plus",
+      "justwatchId": "tm2951003"
+    },
+    {
+      "title": "Longlegs",
+      "date": "2026-12-10",
+      "platform": "netflix",
+      "justwatchId": "tm1277972"
+    },
+    {
+      "title": "Permafrost",
+      "date": "2026-12-10",
+      "platform": "netflix",
+      "justwatchId": "tm3038986"
+    },
+    {
+      "title": "My Friends Tigger & Pooh: Super Sleuth Christmas Movie",
+      "date": "2026-12-11",
+      "platform": "disney-plus",
+      "justwatchId": "tm67640"
+    },
+    {
+      "title": "Bad Day",
+      "date": "2026-12-11",
+      "platform": "netflix",
+      "justwatchId": "tm2967403"
+    },
+    {
+      "title": "In Waves",
+      "date": "2026-12-11",
+      "platform": "netflix",
+      "justwatchId": "tm1972137"
+    },
+    {
+      "title": "Jean-Michel Basquiat",
+      "date": "2026-12-11",
+      "platform": "netflix",
+      "justwatchId": "tm2874918"
+    },
+    {
+      "title": "Proxies",
+      "date": "2026-12-11",
+      "platform": "netflix",
+      "justwatchId": "tm3018613"
+    },
+    {
+      "title": "The Champs",
+      "date": "2026-12-15",
+      "platform": "netflix",
+      "justwatchId": "tm3042626"
+    },
+    {
+      "title": "A Deadly Affair: The Pamela Smart Story",
+      "date": "2026-12-16",
+      "platform": "netflix",
+      "justwatchId": "tm3044667"
+    },
+    {
+      "title": "Give Me Some Sugah",
+      "date": "2026-12-16",
+      "platform": "netflix",
+      "justwatchId": "tm1942513"
+    },
+    {
+      "title": "The Faithful Gathering",
+      "date": "2026-12-16",
+      "platform": "netflix",
+      "justwatchId": "tm3058968"
+    },
+    {
+      "title": "April X",
+      "date": "2026-12-18",
+      "platform": "hbo-max",
+      "justwatchId": "tm1909891"
+    },
+    {
+      "title": "Kashpirovsky. Under the Spell",
+      "date": "2026-12-18",
+      "platform": "hbo-max",
+      "justwatchId": "tm2993150"
+    },
+    {
+      "title": "Ray Gunn",
+      "date": "2026-12-18",
+      "platform": "netflix",
+      "justwatchId": "tm1527310"
+    },
+    {
+      "title": "Alien: Romulus",
+      "date": "2026-12-21",
+      "platform": "hbo-max",
+      "justwatchId": "tm1349473"
+    },
+    {
+      "title": "Untold: One Giant Upset",
+      "date": "2026-12-21",
+      "platform": "netflix",
+      "justwatchId": "tm3043640"
+    },
+    {
+      "title": "Onslaught",
+      "date": "2026-12-22",
+      "platform": "hbo-max",
+      "justwatchId": "tm1591339"
+    },
+    {
+      "title": "Oz Pearlman: Magic of the Mind",
+      "date": "2026-12-22",
+      "platform": "netflix",
+      "justwatchId": "tm3044948"
+    },
+    {
+      "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+      "date": "2026-12-23",
+      "platform": "netflix",
+      "justwatchId": "tm1642807"
+    },
+    {
+      "title": "Disney Parks Magical Christmas Day Parade 2026",
+      "date": "2026-12-25",
+      "platform": "disney-plus",
+      "justwatchId": "tm3040924"
+    },
+    {
+      "title": "Dick Clark's New Year's Rockin' Eve with Ryan Seacrest 2027",
+      "date": "2026-12-31",
+      "platform": "disney-plus",
+      "justwatchId": "tm3014791"
+    },
+    {
+      "title": "The Year: 2026",
+      "date": "2026-12-31",
+      "platform": "disney-plus",
+      "justwatchId": "tm3034439"
+    }
+  ]
+}

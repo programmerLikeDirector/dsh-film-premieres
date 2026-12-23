@@ -1548,6 +1548,96 @@ async function getSpecials(force = false) {
   }
 }
 
+const UPCOMING_STREAMING_URLS = [
+  'https://raw.githubusercontent.com/programmerLikeDirector/dsh-film-premieres/main/data/upcoming-streaming.json',
+  'https://cdn.jsdelivr.net/gh/programmerLikeDirector/dsh-film-premieres@main/data/upcoming-streaming.json',
+]
+const UPCOMING_STREAMING_TTL = 24 * 60 * 60_000
+const UPCOMING_STREAMING_RETRY = 10 * 60_000
+
+function parseUpcomingStreaming(payload) {
+  const rows = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.items)
+      ? payload.items
+      : []
+  const grouped = new Map()
+  const seen = new Set()
+  for (const row of rows) {
+    const title = String(row?.title ?? '').trim()
+    const date = String(row?.date ?? '').trim()
+    const platform = normalizeStreamPlatform(row?.platform)
+    const justwatchId = String(row?.justwatchId ?? '').trim()
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !STREAM_PLATFORMS[platform]) continue
+    const dedupeKey = `${platform}|${date}|${justwatchId || normAnyTitle(title)}`
+    if (seen.has(dedupeKey)) continue
+    seen.add(dedupeKey)
+    const groupKey = `${platform}|${date}`
+    const entry = { title, date, platform, justwatchId }
+    const group = grouped.get(groupKey)
+    if (group) group.push(entry)
+    else grouped.set(groupKey, [entry])
+  }
+  return grouped
+}
+
+function loadBundledUpcomingStreaming() {
+  try {
+    return parseUpcomingStreaming(
+      JSON.parse(readFileSync(new URL('./data/upcoming-streaming.json', import.meta.url), 'utf8')),
+    )
+  } catch {
+    return new Map()
+  }
+}
+
+let upcomingStreamingIndex = null
+let upcomingStreamingFetchedAt = 0
+let upcomingStreamingLastAttempt = 0
+let upcomingStreamingInflight = null
+
+async function getUpcomingStreaming(force = false) {
+  if (!upcomingStreamingIndex) upcomingStreamingIndex = loadBundledUpcomingStreaming()
+  const now = Date.now()
+  if (!force && upcomingStreamingFetchedAt && now - upcomingStreamingFetchedAt < UPCOMING_STREAMING_TTL) {
+    return upcomingStreamingIndex
+  }
+  if (!force && upcomingStreamingLastAttempt && now - upcomingStreamingLastAttempt < UPCOMING_STREAMING_RETRY) {
+    return upcomingStreamingIndex
+  }
+  if (upcomingStreamingInflight) return upcomingStreamingInflight
+
+  upcomingStreamingLastAttempt = now
+  upcomingStreamingInflight = (async () => {
+    for (const base of UPCOMING_STREAMING_URLS) {
+      try {
+        const url = `${base}${base.includes('?') ? '&' : '?'}_=${now}`
+        const data = await fetchJson(
+          url,
+          {
+            'User-Agent': UA,
+            Accept: 'application/json',
+            'Cache-Control': 'no-cache',
+          },
+          6000,
+        )
+        upcomingStreamingIndex = parseUpcomingStreaming(data)
+        upcomingStreamingFetchedAt = Date.now()
+        return upcomingStreamingIndex
+      } catch {
+        // Try the next remote source, then keep last good/bundled data.
+      }
+    }
+    return upcomingStreamingIndex
+  })()
+
+  try {
+    return await upcomingStreamingInflight
+  } finally {
+    upcomingStreamingInflight = null
+  }
+}
+
 function parseAnimationRules(payload) {
   const rows = Array.isArray(payload)
     ? payload
@@ -1764,6 +1854,123 @@ async function getSpecialJustwatchPage(fullPath) {
   }
 }
 
+async function getUpcomingJustwatchDetails(id) {
+  if (!id) return null
+  const key = `jw:upcoming:${id}`
+  const cached = cacheGetMeta(key, META_TTL, NEG_TTL)
+  if (cached !== undefined) return cached
+  const running = inflight.get(key)
+  if (running) return running
+
+  const task = (async () => {
+    try {
+      const found = await specialJustwatch.details(id, { country: 'US', language: 'en' })
+      return found && found.objectType === 'MOVIE' ? found : null
+    } catch {
+      return null
+    }
+  })()
+
+  inflight.set(key, task)
+  try {
+    const value = await task
+    cacheSet(key, value)
+    return value
+  } finally {
+    inflight.delete(key)
+  }
+}
+
+async function findUpcomingJustwatchByTitle(entry) {
+  const key = `jw:upcoming-title:${normAnyTitle(entry.title)}`
+  const cached = cacheGetMeta(key, META_TTL, NEG_TTL)
+  if (cached !== undefined) return cached
+  const running = inflight.get(key)
+  if (running) return running
+
+  const task = (async () => {
+    const languages = /[\u3400-\u9fff]/.test(entry.title) ? ['zh', 'en'] : ['en', 'zh']
+    for (const language of languages) {
+      try {
+        const result = await specialJustwatch.search(entry.title, {
+          country: 'US',
+          language,
+          count: 20,
+          objectTypes: ['MOVIE'],
+        })
+        const found = (result.edges ?? [])
+          .map((edge) => edge.node)
+          .filter((node) => node?.objectType === 'MOVIE')
+          .find((node) => normAnyTitle(node.title) === normAnyTitle(entry.title))
+        if (found) return found
+      } catch {}
+    }
+    return null
+  })()
+
+  inflight.set(key, task)
+  try {
+    const value = await task
+    cacheSet(key, value)
+    return value
+  } finally {
+    inflight.delete(key)
+  }
+}
+
+async function resolveUpcomingItem(entry) {
+  let found = entry.justwatchId ? await getUpcomingJustwatchDetails(entry.justwatchId) : null
+  if (!found) found = await findUpcomingJustwatchByTitle(entry)
+  if (!found) return null
+
+  const page = found.fullPath ? await getSpecialJustwatchPage(found.fullPath) : null
+  const missing = {
+    director: !page?.director,
+    cast: !page?.cast?.length,
+    runtime: !(page?.runtimeMinutes ?? found?.runtime),
+    poster: !(found?.posterFullUrl || found?.posterUrl),
+  }
+  const douban = Object.values(missing).some(Boolean)
+    ? await doubanEnrich(entry.title).catch(() => null)
+    : null
+  const posterUrl =
+    found.posterFullUrl ||
+    (found.posterUrl ? `https://images.justwatch.com${found.posterUrl}` : '') ||
+    douban?.posterUrl ||
+    ''
+  const director = page?.director || douban?.director || ''
+  const cast = page?.cast?.length ? page.cast : (douban?.cast ?? [])
+  const runtimeMinutes =
+    page?.runtimeMinutes ?? found.runtime ?? douban?.runtimeMinutes ?? null
+  const partial = []
+  if (!director) partial.push('director')
+  if (cast.length === 0) partial.push('cast')
+  if (!runtimeMinutes) partial.push('runtime')
+  if (!posterUrl) partial.push('poster')
+  return {
+    id: `upcoming:${entry.platform}:${entry.date}:${entry.justwatchId || normAnyTitle(entry.title)}`,
+    region: 'us',
+    platform: entry.platform,
+    title: entry.title,
+    originalTitle: found.title || entry.title,
+    posterUrl,
+    director,
+    cast,
+    runtimeMinutes,
+    filmYear: found.originalReleaseYear || Number(String(entry.date).slice(0, 4)) || null,
+    formats: [],
+    formatsConfirmed: false,
+    releaseDate: entry.date,
+    isPreview: false,
+    isReRelease: false,
+    isEvent: false,
+    isSeries: false,
+    imdbId: found.externalIds?.imdbId || undefined,
+    source: 'upcoming',
+    partial,
+  }
+}
+
 async function resolveSpecialItem(entry) {
   const found = await searchSpecialJustwatch(entry)
   const page = found?.fullPath ? await getSpecialJustwatchPage(found.fullPath) : null
@@ -1961,15 +2168,17 @@ async function fetchStreaming(platform, date, force = false) {
   if (running) return running
 
   const task = (async () => {
-    const [byDate, allSpecials, allAnimationRules] = await Promise.all([
+    const [byDate, allSpecials, allAnimationRules, allUpcomingStreaming] = await Promise.all([
       getJustwatchNew(normalPlatform, force),
       getSpecials(force),
       getAnimationRules(force),
+      getUpcomingStreaming(force),
     ])
     const movies = byDate.get(date) ?? []
     const specialEntries = allSpecials.filter(
       (item) => item.platform === normalPlatform && item.date === date,
     )
+    const scheduledEntries = allUpcomingStreaming.get(`${normalPlatform}|${date}`) ?? []
     const items = await mapLimit(movies, 3, async (movie) => {
       const detail = await getJustwatchMovie(movie.slug)
       const director = detail?.director ?? ''
@@ -2011,7 +2220,35 @@ async function fetchStreaming(platform, date, force = false) {
         }
       })
     ).filter(Boolean)
-    const combined = mergeStreamingSpecials(items, specialItems)
+    const occupiedKeys = new Set()
+    const addTitleKeys = (source, target) => {
+      for (const value of [source?.title, source?.originalTitle]) {
+        const key = normAnyTitle(value)
+        if (key) target.add(key)
+      }
+    }
+    for (const item of items) addTitleKeys(item, occupiedKeys)
+    for (const entry of specialEntries) addTitleKeys(entry, occupiedKeys)
+    const pendingScheduled = scheduledEntries.filter((entry) => {
+      const key = normAnyTitle(entry.title)
+      return key && !occupiedKeys.has(key)
+    })
+    const resolvedScheduled = (
+      await mapLimit(pendingScheduled, 3, async (entry) => {
+        try {
+          return await resolveUpcomingItem(entry)
+        } catch {
+          return null
+        }
+      })
+    ).filter(Boolean)
+    const upcomingItems = resolvedScheduled.filter((item) => {
+      return ![item.title, item.originalTitle].some((value) => {
+        const key = normAnyTitle(value)
+        return key && occupiedKeys.has(key)
+      })
+    })
+    const combined = mergeStreamingSpecials([...items, ...upcomingItems], specialItems)
 
     await mapLimit(combined, 3, async (item) => {
       await attachLinks(item)
@@ -2033,7 +2270,7 @@ async function fetchStreaming(platform, date, force = false) {
       fetchedAt: new Date().toISOString(),
       degraded: false,
       note:
-        specialItems.length > 0
+        specialItems.length > 0 || upcomingItems.length > 0
           ? undefined
           : date > today
             ? 'JustWatch 只记录已发生的上线，未来日期暂无数据。'
