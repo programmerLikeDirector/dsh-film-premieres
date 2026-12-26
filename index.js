@@ -1167,13 +1167,15 @@ async function numbersIndex() {
   if (running) return running
   const task = (async () => {
     const html = await fetchText('https://www.the-numbers.com/movies/release-schedule', BROWSER_HEADERS, 15000)
-    const rows = [...html.matchAll(/<tr class="highlight"(?: id="(\d{4}-\d{2}-\d{2})")?>(.*?)<\/tr>/gs)]
+    const rows = [...html.matchAll(/<tr(?:\s[^>]*)?>([\s\S]*?)<\/tr>/g)]
     const index = new Map()
     let current = null
     for (const row of rows) {
-      if (row[1]) current = row[1]
+      const attr = row[0].match(/^<tr([^>]*)>/)?.[1] ?? ''
+      const date = attr.match(/\bid="(\d{4}-\d{2}-\d{2})"/)?.[1]
+      if (date) current = date
       if (!current) continue
-      const link = row[2].match(/<a href="(\/movie\/[^"]+)">([^<]+)<\/a>/)
+      const link = row[1].match(/<a href="(\/movie\/[^"]+)">([^<]+)<\/a>/)
       if (!link) continue
       const title = decodeEntities(link[2])
       const list = index.get(current) ?? []
@@ -1194,6 +1196,9 @@ async function numbersIndex() {
 
 function parseNumbersDirector(html) {
   const matches = [
+    ...html.matchAll(
+      /<li>\s*<span class="who">\s*<b>(?:<a[^>]*>)?([^<]+)(?:<\/a>)?<\/b>\s*<\/span>\s*<span class="what">Director<\/span>\s*<\/li>/g,
+    ),
     ...html.matchAll(
       /<td[^>]*>\s*<b>(?:<a[^>]*>)?([^<]+)(?:<\/a>)?<\/b>\s*<\/td>\s*<td>(?:&nbsp;|\s)+<\/td>\s*<td[^>]*>\s*Director\s*<\/td>/g,
     ),
@@ -1216,16 +1221,9 @@ async function numbersSearchDirector(title, castText = '') {
     for (const match of html.matchAll(/<a href="(\/movie\/[^"]+)"[^>]*>([^<]+)<\/a>/g)) {
       if (normTitle(decodeEntities(match[2])) === target && !slugs.includes(match[1])) slugs.push(match[1])
     }
-    const cast = splitNames(castText, 6)
-      .map((name) => titleKey(name))
-      .filter(Boolean)
     for (const slug of slugs.slice(0, 5)) {
       try {
         const page = await fetchText(`https://www.the-numbers.com${slug}`, BROWSER_HEADERS, 12000)
-        if (cast.length) {
-          const pageKey = titleKey(page)
-          if (!cast.some((name) => pageKey.includes(name))) continue
-        }
         const director = parseNumbersDirector(page)
         if (director) {
           cacheSet(key, director)
@@ -1237,6 +1235,33 @@ async function numbersSearchDirector(title, castText = '') {
     }
   } catch {
     // fall through to the negative cache below
+  }
+  cacheSet(key, '')
+  return ''
+}
+
+async function numbersCastDirector(date, castText = '') {
+  const cast = splitNames(castText, 6)
+    .map((name) => titleKey(name))
+    .filter(Boolean)
+  if (cast.length === 0) return ''
+  const key = `numbers:cast:${date}:${cast.join('|')}`
+  const cached = cacheGetMeta(key, META_TTL, ENRICH_NEG_TTL)
+  if (cached !== undefined) return cached
+  const index = await numbersIndex()
+  const sameDay = index.get(date) ?? []
+  for (const entry of sameDay) {
+    try {
+      const html = await fetchText(`https://www.the-numbers.com${entry.slug}`, BROWSER_HEADERS, 12000)
+      const pageKey = titleKey(html)
+      if (!cast.some((name) => pageKey.includes(name))) continue
+      const director = parseNumbersDirector(html)
+      if (!director) continue
+      cacheSet(key, director)
+      return director
+    } catch {
+      // try the next same-day title
+    }
   }
   cacheSet(key, '')
   return ''
@@ -1265,15 +1290,18 @@ async function numbersDirector(title, date, castText = '') {
         (entry) => normTitle(entry.title).startsWith(target) || target.startsWith(normTitle(entry.title)),
       )
     const fuzzyMatch = match
-    if (!fuzzyMatch) return await numbersSearchDirector(title, castText)
-    const key = `director:${fuzzyMatch.slug}`
-    const cached = cacheGetMeta(key, META_TTL, ENRICH_NEG_TTL)
-    if (cached !== undefined) return cached
-    const html = await fetchText(`https://www.the-numbers.com${fuzzyMatch.slug}`, BROWSER_HEADERS, 12000)
-    const director = parseNumbersDirector(html)
-    cacheSet(key, director)
-    if (director) return director
-    return await numbersSearchDirector(title, castText)
+    if (fuzzyMatch) {
+      const key = `director:${fuzzyMatch.slug}`
+      const cached = cacheGetMeta(key, META_TTL, ENRICH_NEG_TTL)
+      if (cached !== undefined) return cached
+      const html = await fetchText(`https://www.the-numbers.com${fuzzyMatch.slug}`, BROWSER_HEADERS, 12000)
+      const director = parseNumbersDirector(html)
+      cacheSet(key, director)
+      if (director) return director
+    }
+    const searched = await numbersSearchDirector(title, castText)
+    if (searched) return searched
+    return await numbersCastDirector(date, castText)
   } catch {
     return ''
   }
