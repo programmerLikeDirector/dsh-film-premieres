@@ -1,6 +1,6 @@
 {
   "name": "dsh-film-premieres",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "Sidebar panel with today's film premieres for mainland China, Hong Kong and North America, plus new films on Netflix, HBO Max, Disney+ and Apple TV+ (US).",
   "license": "MIT",
@@ -25,7 +25,7 @@
     "premieres"
   ],
   "engines": {
-    "dsh": ">=0.2.0 <0.4.0"
+    "dsh": ">=0.2.0 <0.5.0"
   },
   "exports": {
     ".": "./index.js",
