@@ -1355,15 +1355,19 @@ async function letterboxdDirector(title, date) {
   return ''
 }
 
-async function getBomGroups() {
-  const key = 'us:groups'
+async function getBomGroups(date) {
+  const key = `us:groups:${date}`
   const cached = dayGet(key)
   if (cached !== undefined) return cached
   const running = inflight.get(key)
   if (running) return running
   const task = (async () => {
     const html = await withRetry(() =>
-      fetchText('https://www.boxofficemojo.com/calendar/', BROWSER_HEADERS, 15000),
+      fetchText(
+        `https://www.boxofficemojo.com/calendar/${encodeURIComponent(date)}/`,
+        BROWSER_HEADERS,
+        15000,
+      ),
     )
     return parseBomGroups(html)
   })()
@@ -1386,7 +1390,7 @@ async function fetchUs(date, force = false) {
 
   const today = todayInTz(US_TZ)
   const task = (async () => {
-    const groups = await getBomGroups()
+    const groups = await getBomGroups(date)
     const group = groups.find((entry) => entry.date === date)
     const rows = group ? group.rows : []
 
@@ -1438,7 +1442,7 @@ async function fetchUs(date, force = false) {
       fetchedAt: new Date().toISOString(),
       source: 'bom',
       degraded: groups.length === 0,
-      note: date < today ? 'Box Office Mojo 只保留未来排期，历史日期可能为空。' : undefined,
+      note: undefined,
     }
   })()
 
