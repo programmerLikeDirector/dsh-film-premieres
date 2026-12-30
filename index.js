@@ -103,6 +103,7 @@ const POSTER_HOSTS = new Set([
   'p1.meituan.net',
   'm.media-amazon.com',
   'media.grabticks.com',
+  'www.zgdypw.cn',
 ])
 
 function isAllowedPosterHost(hostname) {
@@ -710,6 +711,249 @@ async function fetchCnFromDouban(date) {
 }
 
 const CN_PREVIEW_CITY_IDS = [1, 20, 30]
+const CN_OFFICIAL_LIST_URL = 'https://www.zgdypw.cn/sc/scxx/'
+const CN_OFFICIAL_LOOKBACK_DAYS = 14
+
+function normalizeCnReleaseDate(value) {
+  const match = String(value ?? '')
+    .trim()
+    .match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/)
+  if (!match) return ''
+  return `${match[1]}-${String(match[2]).padStart(2, '0')}-${String(match[3]).padStart(2, '0')}`
+}
+
+function shiftDateDays(date, days) {
+  const value = new Date(`${date}T00:00:00Z`)
+  if (Number.isNaN(value.getTime())) return ''
+  value.setUTCDate(value.getUTCDate() + days)
+  return value.toISOString().slice(0, 10)
+}
+
+function cnTitleInfo(value) {
+  const normalized = normAnyTitle(value)
+  const numbers = []
+  const stripped = normalized.replace(/(^|\s)(\d{3,})(?=\s|$)/g, (_, lead, digits) => {
+    numbers.push(digits)
+    return lead
+  })
+  return {
+    exact: normalized.replace(/\s+/g, ''),
+    loose: stripped.replace(/\s+/g, ''),
+    numbers,
+  }
+}
+
+function cnTitlesEquivalent(left, right) {
+  const a = cnTitleInfo(left)
+  const b = cnTitleInfo(right)
+  if (!a.exact || !b.exact) return false
+  if (a.exact === b.exact) return true
+  if (!a.loose || !b.loose || a.loose !== b.loose) return false
+  // Allow a title variant that only omits a tour-number token, but do not merge
+  // two different numbered titles into one.
+  return a.numbers.length === 0 || b.numbers.length === 0
+}
+
+function parseCnOfficialArticleList(html) {
+  const items = []
+  for (const match of html.matchAll(
+    /<li[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>新片上映预告<\/a>[\s\S]*?<span[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*<\/span>[\s\S]*?<\/li>/g,
+  )) {
+    try {
+      items.push({
+        url: new URL(match[1], CN_OFFICIAL_LIST_URL).href,
+        publishedAt: match[2],
+      })
+    } catch {
+      // Ignore malformed links and keep the rest of the list.
+    }
+  }
+  return items
+}
+
+function parseCnOfficialArticle(html, articleUrl) {
+  const entries = []
+  for (const table of html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/g)) {
+    const columns = [{}, {}, {}]
+    for (const row of table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const cells = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)]
+      if (cells.length === 0) continue
+      cells.slice(0, 3).forEach((cell, index) => {
+        const image = cell[1].match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i)
+        if (image) {
+          if (!columns[index].poster) {
+            try {
+              columns[index].poster = new URL(decodeEntities(image[1]), articleUrl).href
+            } catch {
+              columns[index].poster = ''
+            }
+          }
+          return
+        }
+        const text = decodeEntities(stripTags(cell[1])).replace(/\s+/g, ' ').trim()
+        const label = text.match(/^([^：:]+)\s*[：:]\s*(.*)$/)
+        if (!label) return
+        const name = label[1].trim()
+        if (
+          name !== '电影名称' &&
+          name !== '上映日期' &&
+          name !== '导演' &&
+          name !== '主演' &&
+          name !== '国别/地区'
+        ) {
+          return
+        }
+        columns[index][name] = label[2].trim()
+      })
+    }
+    for (const column of columns) {
+      const title = String(column['电影名称'] ?? '').trim()
+      const releaseDate = normalizeCnReleaseDate(column['上映日期'])
+      if (!title || !releaseDate) continue
+      entries.push({
+        title,
+        releaseDate,
+        director: String(column['导演'] ?? '').trim(),
+        cast: splitNames(column['主演'], 3),
+        posterUrl: String(column.poster ?? ''),
+      })
+    }
+  }
+  return entries
+}
+
+async function getCnOfficialArticleList(force = false) {
+  const key = 'cn:official:list'
+  const cached = force ? undefined : cacheGetMeta(key, INDEX_TTL, NEG_TTL)
+  if (cached !== undefined) return cached
+  const running = inflight.get(key)
+  if (running) return running
+  const task = (async () => {
+    const html = await withRetry(() =>
+      fetchText(CN_OFFICIAL_LIST_URL, BROWSER_HEADERS, 12000),
+    )
+    return parseCnOfficialArticleList(html)
+  })()
+  inflight.set(key, task)
+  try {
+    const value = await task
+    if (value.length > 0) cacheSet(key, value)
+    return value
+  } finally {
+    inflight.delete(key)
+  }
+}
+
+async function getCnOfficialArticle(url, force = false) {
+  const key = `cn:official:article:${url}`
+  const cached = force ? undefined : cacheGetMeta(key, META_TTL, NEG_TTL)
+  if (cached !== undefined) return cached
+  const running = inflight.get(key)
+  if (running) return running
+  const task = (async () => {
+    const html = await fetchText(url, BROWSER_HEADERS, 12000)
+    return parseCnOfficialArticle(html, url)
+  })()
+  inflight.set(key, task)
+  try {
+    const value = await task
+    if (value.length > 0) cacheSet(key, value)
+    return value
+  } finally {
+    inflight.delete(key)
+  }
+}
+
+async function getCnOfficialReleases(date, force = false) {
+  // The official site publishes weekly articles instead of date-addressed pages.
+  // Its first listing page covers recent weeks, which is enough for the panel's
+  // near-term historical window; older dates keep the existing Maoyan path.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !shiftDateDays(date, 0)) return []
+  let list
+  try {
+    list = await getCnOfficialArticleList(force)
+  } catch {
+    return []
+  }
+  const cutoff = shiftDateDays(date, -CN_OFFICIAL_LOOKBACK_DAYS)
+  const articles = list.filter(
+    (article) => article.publishedAt >= cutoff && article.publishedAt <= date,
+  )
+  if (articles.length === 0) return []
+  const resolved = await mapLimit(articles, 2, async (article) => {
+    try {
+      return await getCnOfficialArticle(article.url, force)
+    } catch {
+      return []
+    }
+  })
+  const entries = []
+  for (const articleEntries of resolved) {
+    for (const entry of articleEntries) {
+      if (entry.releaseDate !== date) continue
+      if (entries.some((existing) => cnTitlesEquivalent(existing.title, entry.title))) continue
+      entries.push(entry)
+    }
+  }
+  return entries
+}
+
+async function getMaoyanOfficialRuntime(title, date) {
+  const key = `maoyan:official-runtime:${normAnyTitle(title)}:${date}`
+  const cached = cacheGetMeta(key, META_TTL, NEG_TTL)
+  if (cached !== undefined) return cached
+  const running = inflight.get(key)
+  if (running) return running
+  const task = (async () => {
+    try {
+      const data = await maoyanJson(
+        `/ajax/search?kw=${encodeURIComponent(title)}&cityId=1&stype=-1`,
+      )
+      const target = normAnyTitle(title)
+      const rows = Array.isArray(data?.movies?.list) ? data.movies.list : []
+      const row = rows.find(
+        (entry) => normAnyTitle(entry.nm) === target && String(entry.rt ?? '') === date,
+      )
+      const runtime = Number(row?.dur)
+      return Number.isFinite(runtime) && runtime > 0 ? runtime : null
+    } catch {
+      return null
+    }
+  })()
+  inflight.set(key, task)
+  try {
+    const value = await task
+    cacheSet(key, value)
+    return value
+  } finally {
+    inflight.delete(key)
+  }
+}
+
+function buildCnOfficialItem(entry, date) {
+  const partial = []
+  if (!entry.director) partial.push('director')
+  if (entry.cast.length === 0) partial.push('cast')
+  partial.push('runtime')
+  if (!entry.posterUrl) partial.push('poster')
+  return {
+    id: `zgdypw:${date}:${normAnyTitle(entry.title)}`,
+    region: 'cn',
+    title: entry.title,
+    originalTitle: '',
+    posterUrl: entry.posterUrl,
+    director: entry.director,
+    cast: entry.cast,
+    runtimeMinutes: null,
+    formats: [],
+    formatsConfirmed: false,
+    releaseDate: date,
+    isPreview: false,
+    isReRelease: false,
+    source: 'zgdypw',
+    partial,
+  }
+}
 
 async function maoyanHasScreening(movieId, date, cityId) {
   const key = `maoyan:screen:${movieId}:${date}:${cityId}`
@@ -828,6 +1072,53 @@ async function fetchCn(date, force = false) {
       await sleep(180)
     }
 
+    // Live Maoyan remains authoritative for today/future; only past dates use
+    // the official release-preview supplement.
+    if (date < today) {
+      try {
+        const officialEntries = await getCnOfficialReleases(date, force)
+        const knownTitles = items.map((item) => item.title)
+        const officialCandidates = []
+        for (const entry of officialEntries) {
+          if (knownTitles.some((title) => cnTitlesEquivalent(title, entry.title))) continue
+          knownTitles.push(entry.title)
+          officialCandidates.push(entry)
+        }
+        const officialItems = []
+        for (const entry of officialCandidates) {
+          const item = buildCnOfficialItem(entry, date)
+          if (item.partial.length > 0 && enriched < MAX_DOUBAN_ENRICH) {
+            try {
+              const extra = await doubanEnrich(item.title)
+              if (extra && applyDouban(item, extra)) {
+                enriched += 1
+                await sleep(350)
+              }
+            } catch {
+              // Douban fallback is optional; official fields remain usable.
+            }
+          }
+          if (!item.runtimeMinutes) {
+            try {
+              // Douban suggestions can be unavailable; Maoyan search fills the
+              // runtime while keeping the official fields and source intact.
+              const runtime = await getMaoyanOfficialRuntime(item.title, date)
+              if (runtime) {
+                item.runtimeMinutes = runtime
+                item.partial = item.partial.filter((field) => field !== 'runtime')
+              }
+            } catch {
+              // Keep the official runtime empty when the title search misses.
+            }
+          }
+          officialItems.push(item)
+        }
+        items.push(...officialItems)
+      } catch {
+        // Official source is a supplement; a failure must not break the Maoyan path.
+      }
+    }
+
 
     await mapLimit(items, 3, async (item) => {
       await attachLinks(item)
@@ -850,6 +1141,14 @@ async function fetchCn(date, force = false) {
       }
     }
 
+    const sourceList = [...new Set(items.map((item) => item.source).filter(Boolean))]
+    const source =
+      sourceList.length === 0
+        ? 'maoyan'
+        : sourceList.length === 1
+          ? sourceList[0]
+          : sourceList.sort().join('+')
+
     return {
       region: 'cn',
       date,
@@ -857,10 +1156,9 @@ async function fetchCn(date, force = false) {
       items: dedupe(items),
       next,
       fetchedAt: new Date().toISOString(),
-      source: 'maoyan',
+      source,
       degraded: !ok.now || !ok.coming,
       enriched,
-      note: date < today ? '猫眼不保留历史日期的排片，该日可能为空。' : undefined,
       swept: matches.length === 0 ? Math.min(MAX_SWEEP, ids.length) : 0,
     }
   })()
@@ -2650,15 +2948,18 @@ async function fetchPoster(url) {
   if (posterHostBlocked(parsed.hostname)) {
     throw new Error('poster host is temporarily unreachable')
   }
-  const referer = parsed.hostname.endsWith('amazon.com')
-    ? 'https://www.boxofficemojo.com/'
-    : parsed.hostname.includes('grabticks')
-      ? 'https://www.cinema.com.hk/'
-      : parsed.hostname.endsWith('doubanio.com')
-        ? 'https://movie.douban.com/'
-        : parsed.hostname.includes('justwatch')
-          ? 'https://www.justwatch.com/'
-          : 'https://www.maoyan.com/'
+  let referer = 'https://www.maoyan.com/'
+  if (parsed.hostname.endsWith('amazon.com')) {
+    referer = 'https://www.boxofficemojo.com/'
+  } else if (parsed.hostname.includes('grabticks')) {
+    referer = 'https://www.cinema.com.hk/'
+  } else if (parsed.hostname.endsWith('doubanio.com')) {
+    referer = 'https://movie.douban.com/'
+  } else if (parsed.hostname.includes('justwatch')) {
+    referer = 'https://www.justwatch.com/'
+  } else if (parsed.hostname.endsWith('zgdypw.cn')) {
+    referer = 'https://www.zgdypw.cn/'
+  }
   let res
   try {
     res = await fetch(optimizePosterUrl(url), {

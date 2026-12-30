@@ -8,6 +8,8 @@ window.__ModuleLoader__.load({
 
     const SOURCE_LABELS = {
       maoyan: '猫眼电影',
+      zgdypw: '中国电影数据信息网',
+      'maoyan+zgdypw': '猫眼电影、中国电影数据信息网',
       douban: '豆瓣电影',
       hkcine: '百老汇院线',
       bom: 'Box Office Mojo',
