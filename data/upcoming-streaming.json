@@ -575,6 +575,84 @@
       "date": "2026-12-31",
       "platform": "disney-plus",
       "justwatchId": "tm3034439"
+    },
+    {
+      "title": "Patch Adams",
+      "date": "2027-01-01",
+      "platform": "netflix",
+      "justwatchId": "tm57763"
+    },
+    {
+      "title": "Seven",
+      "date": "2027-01-01",
+      "platform": "netflix",
+      "justwatchId": "tm15897"
+    },
+    {
+      "title": "Talladega Nights: The Ballad of Ricky Bobby",
+      "date": "2027-01-01",
+      "platform": "netflix",
+      "justwatchId": "tm25185"
+    },
+    {
+      "title": "The Taking of Pelham 123",
+      "date": "2027-01-01",
+      "platform": "netflix",
+      "justwatchId": "tm152406"
+    },
+    {
+      "title": "Wanted",
+      "date": "2027-01-01",
+      "platform": "netflix",
+      "justwatchId": "tm42877"
+    },
+    {
+      "title": "In Time",
+      "date": "2027-01-04",
+      "platform": "netflix",
+      "justwatchId": "tm180545"
+    },
+    {
+      "title": "Faceless",
+      "date": "2027-01-06",
+      "platform": "netflix",
+      "justwatchId": "tm3061394"
+    },
+    {
+      "title": "Just My Luck",
+      "date": "2027-01-10",
+      "platform": "netflix",
+      "justwatchId": "tm22870"
+    },
+    {
+      "title": "Jon Rudnitsky: Special Boy",
+      "date": "2027-01-12",
+      "platform": "netflix",
+      "justwatchId": "tm3054254"
+    },
+    {
+      "title": "Mat Franco: Magic Reinvented",
+      "date": "2027-01-13",
+      "platform": "netflix",
+      "justwatchId": "tm3059312"
+    },
+    {
+      "title": "Strings That Bind",
+      "date": "2027-01-14",
+      "platform": "netflix",
+      "justwatchId": "tm3064924"
+    },
+    {
+      "title": "The Stranger in My Bed",
+      "date": "2027-01-20",
+      "platform": "netflix",
+      "justwatchId": "tm3057602"
+    },
+    {
+      "title": "Just Picture It",
+      "date": "2027-01-29",
+      "platform": "netflix",
+      "justwatchId": "tm3057010"
     }
   ]
 }
